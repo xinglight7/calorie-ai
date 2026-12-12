@@ -8,6 +8,8 @@
 
 记录完全离线可用；AI 助手可选，支持用户自己配置 OpenAI 兼容接口。
 
+![Version](https://img.shields.io/badge/VERSION-1.4-E879A5?style=flat-square)
+
 <a href="https://github.com/xinglight7/calorie-ai/releases/download/latest-apk/calorie-ai.apk">
   <img src="https://img.shields.io/badge/%E7%AB%8B%E5%8D%B3%E4%B8%8B%E8%BD%BD-Android_APK-E879A5?style=for-the-badge&amp;logo=android&amp;logoColor=09120D" alt="立即下载 Android APK" height="46" />
 </a>
@@ -18,6 +20,15 @@
 [源码](app/src/main)
 
 </div>
+
+## v1.4 更新
+
+- 新增 DeepSeek、硅基流动、OpenRouter、月之暗面 Kimi、智谱 GLM 和自定义服务商快速预设。
+- 选择服务商后只需要补 API Key，可以一键使用官方地址或填入自己的中转站地址。
+- 切换服务商时会清空旧模型，避免把上一家的模型名发到新接口。
+- DeepSeek 支持在模型列表拉取失败时直接选择 `deepseek-chat` 或 `deepseek-reasoner`。
+- 新增 401/403 Key 无效、402 余额不足、429 频率或额度限制等更明确的错误提示。
+- 应用版本更新为 `versionCode 5 / versionName 1.4`。
 
 ## 下载与安装
 
@@ -33,7 +44,7 @@ https://github.com/xinglight7/calorie-ai/releases/download/latest-apk/calorie-ai
 
 1. 在手机上点击下载按钮，等待 `calorie-ai.apk` 下载完成。
 2. 打开下载文件；如果系统提示禁止安装未知应用，请允许当前浏览器或文件管理器安装。
-3. 安装并打开后即可离线记录；需要使用 AI 时，再在“助手”页配置自己的接口和 API Key。
+3. 安装并打开后即可离线记录；需要使用 AI 时，再在“助手”页选择服务商并填写自己的 API Key。
 
 > 安装包由 GitHub Actions 自动构建。没有配置正式签名密钥时使用 CI 签名，日常侧载不受影响。
 > 若手机已安装过其他签名的同一应用，请先导出数据备份并卸载旧版本。

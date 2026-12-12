@@ -165,6 +165,12 @@ textarea{min-height:78px;resize:vertical;font-size:13px;font-family:ui-monospace
 .spin{display:inline-block;width:12px;height:12px;border:2px solid #3a4a42;
   border-top-color:var(--acc);border-radius:50%;animation:sp .7s linear infinite;vertical-align:-2px}
 @keyframes sp{to{transform:rotate(360deg)}}
+
+.preset-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
+.preset{background:var(--card2);border:1px solid var(--line);border-radius:10px;
+  padding:10px 4px;font-size:12.5px;font-weight:500;color:var(--tx)}
+.preset.on{background:#22402e;border-color:var(--acc);color:var(--acc);font-weight:600}
+.preset:active{border-color:var(--acc)}
 </style>
 </head>
 <body>
@@ -988,6 +994,95 @@ function settingsHTML() {
 }
 
 
+
+/* ================================================================
+   服务商预设
+   ----------------------------------------------------------------
+   多数人只想填个 Key 就能用。预设会填入地址与常用模型名，
+   用户只需要补 API Key，点一下就能拉取模型。
+   ================================================================ */
+
+const PROVIDER_PRESETS = [
+  {
+    id: 'deepseek',
+    name: 'DeepSeek',
+    url: 'https://api.deepseek.com',
+    keyHint: 'sk-…（在 platform.deepseek.com 创建）',
+    keyPage: 'https://platform.deepseek.com/api_keys',
+    fallbackModels: ['deepseek-chat', 'deepseek-reasoner'],
+    note: '国内直连，价格低。deepseek-chat 适合日常问答，deepseek-reasoner 会先思考再回答。',
+    // DeepSeek 没有 CORS 头，必须走原生中转（本 App 已内置）
+    needsNative: true
+  },
+  {
+    id: 'siliconflow',
+    name: '硅基流动',
+    url: 'https://api.siliconflow.cn/v1',
+    keyHint: 'sk-…（在 siliconflow.cn 创建）',
+    keyPage: 'https://cloud.siliconflow.cn/account/ak',
+    fallbackModels: [],
+    note: '国内聚合平台，模型多，部分免费额度。',
+    needsNative: false
+  },
+  {
+    id: 'openrouter',
+    name: 'OpenRouter',
+    url: 'https://openrouter.ai/api/v1',
+    keyHint: 'sk-or-…（在 openrouter.ai 创建）',
+    keyPage: 'https://openrouter.ai/keys',
+    fallbackModels: [],
+    note: '聚合平台，可用境外模型，需要能访问其站点。',
+    needsNative: false
+  },
+  {
+    id: 'moonshot',
+    name: '月之暗面 Kimi',
+    url: 'https://api.moonshot.cn/v1',
+    keyHint: 'sk-…（在 platform.moonshot.cn 创建）',
+    keyPage: 'https://platform.moonshot.cn/console/api-keys',
+    fallbackModels: [],
+    note: '长文本能力强。',
+    needsNative: false
+  },
+  {
+    id: 'zhipu',
+    name: '智谱 GLM',
+    url: 'https://open.bigmodel.cn/api/paas/v4',
+    keyHint: '在 open.bigmodel.cn 创建',
+    keyPage: 'https://open.bigmodel.cn/usercenter/apikeys',
+    fallbackModels: [],
+    note: '国产模型，有免费额度。',
+    needsNative: false
+  },
+  {
+    id: 'custom',
+    name: '自定义',
+    url: '',
+    keyHint: 'sk-…',
+    keyPage: '',
+    fallbackModels: [],
+    note: '填入任意兼容 OpenAI 格式的地址，包括各种中转站。',
+    needsNative: false
+  }
+];
+
+function presetById(id) {
+  return PROVIDER_PRESETS.find(p => p.id === id) || PROVIDER_PRESETS[0];
+}
+
+/* 应用预设：填地址、清空模型、记住选的是哪家 */
+function applyPreset(id) {
+  const p = presetById(id);
+  const c = aiCfg();
+  c.provider = p.id;
+  if (p.url) c.baseUrl = p.url;
+  // 切服务商时清掉旧模型，避免用错
+  c.models = [];
+  c.model = '';
+  save();
+  return p;
+}
+
 /* ================================================================
    AI 助手模块
    ----------------------------------------------------------------
@@ -1026,7 +1121,7 @@ function applyThinking(body, level) {
 }
 
 function aiCfg() {
-  if (!S.ai) S.ai = { baseUrl:'', apiKey:'', model:'', models:[], think:'off', history:[], visionModels:{} };
+  if (!S.ai) S.ai = { baseUrl:'', apiKey:'', model:'', models:[], think:'off', history:[], visionModels:{}, provider:'deepseek' };
   if (!Array.isArray(S.ai.history)) S.ai.history = [];
   if (!Array.isArray(S.ai.models)) S.ai.models = [];
   if (!S.ai.visionModels || typeof S.ai.visionModels !== 'object') S.ai.visionModels = {};
@@ -1102,8 +1197,14 @@ async function aiFetchModels() {
     'Authorization': 'Bearer ' + c.apiKey, 'Accept': 'application/json'
   }, null, 30000);
 
-  if (res.status === 401 || res.status === 403) throw new Error('API Key 无效或无权限（HTTP ' + res.status + '）');
+  if (res.status === 401 || res.status === 403) {
+    const pre = presetById(c.provider || 'custom');
+    throw new Error('API Key 无效或无权限（HTTP ' + res.status + '）。' +
+      '请确认 Key 是从 ' + pre.name + ' 获取的，且没有多余空格。');
+  }
   if (res.status === 404) throw new Error('该地址没有 /models 接口（HTTP 404），试试在有 /v1');
+  if (res.status === 402) throw new Error('账户余额不足（HTTP 402），去服务商后台充值。');
+  if (res.status === 429) throw new Error('请求太频繁或额度用尽（HTTP 429），等一会儿再试。');
   if (res.status < 200 || res.status >= 300) throw new Error('获取失败 HTTP ' + res.status + '：' + (res.text || '').slice(0, 150));
 
   let data;
@@ -1232,10 +1333,19 @@ async function aiConnect() {
     window.scrollTo(0, 0);
     toast(`找到 ${models.length} 个模型，当前：${c.model}`);
   } catch (e) {
-    box.innerHTML = '<div class="note" style="color:var(--bad)">' + esc(e.message || String(e)) + '</div>' +
-      `<div class="note" style="margin-top:8px">若该接口没有 /models，可直接填模型名：</div>
+    const pre = presetById(c.provider || 'custom');
+    // 预设带已知模型时，不用 /models 也能直接用
+    const fallback = (pre && pre.fallbackModels && pre.fallbackModels.length) ? pre.fallbackModels : [];
+    let extra = '';
+    if (fallback.length) {
+      extra = `<div class="note" style="margin-top:8px">拉取列表失败，但可以直接用 ${esc(pre.name)} 的默认模型：</div>
+        <div class="chips">${fallback.map(m =>
+          `<button class="chip" data-act="aiUseModel" data-m="${esc(m)}">${esc(m)}</button>`).join('')}</div>`;
+    }
+    box.innerHTML = '<div class="note" style="color:var(--bad)">' + esc(e.message || String(e)) + '</div>' + extra +
+      `<div class="note" style="margin-top:8px">也可以直接手填模型名：</div>
        <div class="field" style="padding-top:6px"><label>模型名</label><div class="ctl">
-         <input id="aiManualModel" placeholder="例如 gpt-4o-mini"></div></div>
+         <input id="aiManualModel" placeholder="例如 deepseek-chat"></div></div>
        <div class="btnrow"><button class="btn sm" data-act="aiUseManual">用这个模型</button></div>`;
     save();
   }
@@ -1291,6 +1401,9 @@ async function aiSend() {
         if (j.error) detail = j.error.message || j.error.msg || detail;
       } catch (e) {}
       // 思考参数不兼容时，明确提示可以降档
+      if (/insufficient|balance|quota|余额/i.test(detail)) {
+        throw new Error('账户余额不足或额度用尽。原始错误：' + detail);
+      }
       if (/reasoning|thinking|budget|effort|unsupported|invalid.*param/i.test(detail)) {
         throw new Error('这个模型不接受思考参数，把强度调成「关闭」再试。原始错误：' + detail);
       }
@@ -1425,20 +1538,45 @@ function aiTabHTML(date) {
 function aiSetupHTML() {
   const c = aiCfg();
   const hasCfg = !!(c.baseUrl || c.apiKey);
+  const cur = presetById(c.provider || 'deepseek');
+
   return `
+  <section class="card">
+    <h3>快速开始 <span class="hint">选服务商，填 Key 就能用</span></h3>
+    <div class="preset-grid">
+      ${PROVIDER_PRESETS.map(p => `
+        <button class="preset ${p.id === (c.provider || 'deepseek') ? 'on' : ''}"
+                data-act="aiPreset" data-id="${p.id}">
+          ${p.name}
+        </button>`).join('')}
+    </div>
+    ${cur.keyPage ? `<div class="note">${cur.note}<br>
+      获取 Key：<a href="${cur.keyPage}" target="_blank" rel="noopener">${cur.keyPage.replace('https://','')}</a>
+    </div>` : `<div class="note">${cur.note}</div>`}
+    ${cur.url ? `<div class="btnrow" style="margin-top:8px">
+      <button class="btn sm" data-act="aiUseOfficial">用官方地址</button>
+      <button class="btn sm" data-act="aiUseProxy">用反代地址</button>
+    </div>
+    <div class="note" style="margin-top:6px">
+      官方地址：<code>${esc(cur.url)}</code><br>
+      反代：把上面的地址改成你中转站的地址，Key 用中转站发给你的那个。两者都能用，互不影响。
+    </div>` : ''}
+  </section>
+
   <section class="card">
     <h3>接口配置${hasCfg ? '<span class="hint"><button class="btn sm" data-act="aiBack">返回</button></span>' : ''}</h3>
     <div class="field"><label>API 地址</label><div class="ctl">
-      <input id="aiUrl" value="${esc(c.baseUrl)}" placeholder="http://127.0.0.1:8758/v1"
+      <input id="aiUrl" value="${esc(c.baseUrl)}" placeholder="${esc(cur.url || 'https://…/v1')}"
         autocapitalize="off" autocorrect="off" spellcheck="false">
     </div></div>
     <div class="field"><label>API Key</label><div class="ctl">
-      <input id="aiKey" type="password" value="${esc(c.apiKey)}" placeholder="sk-…"
+      <input id="aiKey" type="password" value="${esc(c.apiKey)}" placeholder="${esc(cur.keyHint)}"
         autocapitalize="off" autocorrect="off" spellcheck="false">
     </div></div>
     <div class="note">填到 <code>/v1</code> 为止。不带 <code>http://</code> 会自动补。</div>
     <div class="btnrow">
       <button class="btn pri" data-act="aiConnect">${c.models.length ? '重新拉取模型' : '连接并拉取模型'}</button>
+      ${c.baseUrl && c.apiKey && c.model ? `<button class="btn" data-act="aiQuickUse">直接用当前模型</button>` : ''}
     </div>
     <div id="aiConnMsg"></div>
   </section>
@@ -1454,7 +1592,6 @@ function aiSetupHTML() {
     </div>
   </section>` : ''}`;
 }
-
 
 document.addEventListener('click', ev => {
   const b = ev.target.closest('[data-act]');
@@ -1542,6 +1679,39 @@ document.addEventListener('click', ev => {
     return;
   }
   if (act === 'aiEdit') { aiEditMode = true; render(); window.scrollTo(0,0); return; }
+  if (act === 'aiPreset') {
+    const p = applyPreset(b.dataset.id);
+    aiEditMode = true;
+    render(); window.scrollTo(0,0);
+    // 自定义服务商：聚焦地址框
+    if (p.id === 'custom') { const el = $('#aiUrl'); if (el && el.focus) el.focus(); }
+    else toast('已选择 ' + p.name + '，填入 Key 即可');
+    return;
+  }
+  if (act === 'aiUseOfficial') {
+    const p = presetById(aiCfg().provider || 'deepseek');
+    if (!p.url) return toast('这家没有内置官方地址');
+    aiCfg().baseUrl = p.url;
+    aiCfg().models = [];
+    save();
+    // 只改输入框，不整页重绘，避免打断用户正在输入的 Key
+    const el = $('#aiUrl'); if (el) el.value = p.url;
+    return toast('已填入官方地址');
+  }
+  if (act === 'aiUseProxy') {
+    // 清空地址让用户填自己的中转站
+    aiCfg().baseUrl = '';
+    aiCfg().models = [];
+    save();
+    const el = $('#aiUrl');
+    if (el) { el.value = ''; if (el.focus) el.focus(); }
+    return toast('填入你的中转站地址');
+  }
+  if (act === 'aiQuickUse') {
+    if (!aiReady()) return toast('还缺地址或 Key');
+    aiEditMode = false; save(); render(); window.scrollTo(0,0);
+    return toast('已启用 ' + aiCfg().model);
+  }
   if (act === 'aiBack') { aiEditMode = false; render(); window.scrollTo(0,0); return; }
   if (act === 'aiSaveModel') {
     const sel = $('#aiModelSel');
@@ -1560,6 +1730,15 @@ document.addEventListener('click', ev => {
   if (act === 'aiThink') {
     aiCfg().think = b.dataset.lv; save(); render();
     return toast('思考强度：' + thinkLevel().name);
+  }
+  if (act === 'aiUseModel') {
+    const m = b.dataset.m;
+    if (!m) return;
+    const c = aiCfg();
+    c.model = m;
+    if (!c.models || c.models.indexOf(m) < 0) c.models = (c.models || []).concat([m]);
+    aiEditMode = false; save(); render(); window.scrollTo(0,0);
+    return toast('已启用 ' + m);
   }
   if (act === 'aiUseManual') {
     const m = ($('#aiManualModel') || {}).value || '';
