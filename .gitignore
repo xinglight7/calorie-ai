@@ -1,0 +1,19 @@
+*.iml
+.gradle/
+local.properties
+.idea/
+build/
+*.apk
+*.ap_
+*.dex
+
+# 签名密钥绝不能进仓库
+*.jks
+*.keystore
+keystore.properties
+secrets.properties
+
+.DS_Store
+Thumbs.db
+*.swp
+*~

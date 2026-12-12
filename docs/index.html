@@ -1,0 +1,329 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta
+      name="description"
+      content="热量 AI：离线记录饮食、运动与体重，再让可选 AI 助手基于真实数据分析你的热量和蛋白质。"
+    />
+    <meta name="theme-color" content="#0d1210" />
+    <title>热量 AI · Calorie AI</title>
+    <link rel="icon" href="assets/icon.png" />
+    <link rel="stylesheet" href="style.css" />
+  </head>
+  <body>
+    <div class="glow glow-a" aria-hidden="true"></div>
+    <div class="glow glow-b" aria-hidden="true"></div>
+
+    <header class="site-header">
+      <a class="brand" href="#top">
+        <img src="assets/icon.png" alt="" />
+        <span>热量 AI</span>
+      </a>
+      <nav>
+        <a href="#download">下载</a>
+        <a href="#features">功能</a>
+        <a href="#assistant">AI 助手</a>
+        <a href="#build">构建</a>
+      </nav>
+      <a
+        class="repo-button"
+        href="https://github.com/xinglight7/calorie-ai"
+        target="_blank"
+        rel="noreferrer"
+      >
+        GitHub <span>↗</span>
+      </a>
+    </header>
+
+    <main id="top">
+      <section class="hero">
+        <div class="hero-copy">
+          <div class="eyebrow"><span></span> LOCAL-FIRST · AI OPTIONAL</div>
+          <h1>记录交给本地，<br /><span>分析交给 AI。</span></h1>
+          <p>
+            一个以真实记录为主体的 Android 热量管理工具。饮食、运动、趋势、
+            体重全部离线可用；需要建议时，再让 AI 读取当天数据回答问题。
+          </p>
+          <div class="hero-actions">
+            <a
+              class="primary"
+              href="https://github.com/xinglight7/calorie-ai/releases/download/latest-apk/calorie-ai.apk"
+            >
+              立即下载 APK <span>↓</span>
+            </a>
+            <a class="secondary" href="#assistant">看看 AI 怎么做</a>
+          </div>
+          <div class="tech-line">
+            <span>Java</span>
+            <span>WebView</span>
+            <span>OpenAI Compatible</span>
+            <span>Local Storage</span>
+          </div>
+        </div>
+
+        <div class="hero-app">
+          <div class="orbit orbit-a"></div>
+          <div class="orbit orbit-b"></div>
+          <div class="app-icon">
+            <img src="assets/icon.png" alt="热量 AI 应用图标" />
+          </div>
+          <div class="float-card float-a">
+            <small>今日缺口</small>
+            <b>482 <i>kcal</i></b>
+          </div>
+          <div class="float-card float-b">
+            <small>蛋白质</small>
+            <b>86 <i>/ 112g</i></b>
+          </div>
+          <div class="float-card float-c">
+            <span class="pulse"></span>
+            AI 读取今日真实数据
+          </div>
+        </div>
+      </section>
+
+      <section class="download-panel" id="download">
+        <div class="download-copy">
+          <div class="download-kicker"><span></span> ANDROID · 7.0+</div>
+          <h2>下载安装，<br /><em>记录与 AI 都在一个 App 里。</em></h2>
+          <p>
+            安装包由 GitHub Actions 自动构建。记录功能无需账号、无需联网；
+            AI 功能完全可选，并使用你自己配置的兼容接口。
+          </p>
+          <div class="download-actions">
+            <a
+              class="download-primary"
+              href="https://github.com/xinglight7/calorie-ai/releases/download/latest-apk/calorie-ai.apk"
+            >
+              <span>下载 Android APK</span><b>↓</b>
+            </a>
+            <a
+              class="download-release"
+              href="https://github.com/xinglight7/calorie-ai/releases/tag/latest-apk"
+              target="_blank"
+              rel="noreferrer"
+            >
+              版本说明 ↗
+            </a>
+          </div>
+          <div class="download-meta">
+            <span>自动构建</span><span>离线记录</span><span>AI 可选</span>
+          </div>
+        </div>
+        <ol class="install-guide">
+          <li>
+            <b>01</b>
+            <div><strong>下载安装包</strong><p>在手机浏览器中下载 `calorie-ai.apk`。</p></div>
+          </li>
+          <li>
+            <b>02</b>
+            <div><strong>允许安装</strong><p>按系统提示允许浏览器或文件管理器安装未知来源应用。</p></div>
+          </li>
+          <li>
+            <b>03</b>
+            <div><strong>开始记录</strong><p>无需登录，打开即可使用；AI 需要时再单独配置。</p></div>
+          </li>
+        </ol>
+        <p class="signature-note">
+          若提示签名冲突，请先导出数据并卸载使用其他签名安装的旧版本。卸载旧版会清空其本机数据。
+        </p>
+      </section>
+
+      <section class="stats">
+        <article><strong>6</strong><span>核心页面</span></article>
+        <article><strong>0</strong><span>记录功能账号</span></article>
+        <article><strong>7+</strong><span>Android 版本支持</span></article>
+        <article><strong>100%</strong><span>可选 AI 配置权</span></article>
+      </section>
+
+      <section class="section" id="features">
+        <div class="section-title">
+          <span>01 / FEATURES</span>
+          <h2>先把事实记准，再谈建议。</h2>
+          <p>AI 不是一个漂浮的聊天框，而是建立在饮食、运动、体重和趋势数据上的解释层。</p>
+        </div>
+        <div class="feature-grid">
+          <article class="feature-wide">
+            <div class="feature-number">01</div>
+            <div class="feature-icon">记</div>
+            <h3>离线记录是主体</h3>
+            <p>固定食物清单勾选、份数增减、运动分钟数和体重日历都保存在本机，不依赖账号或远程数据库。</p>
+          </article>
+          <article>
+            <div class="feature-icon rose">算</div>
+            <h3>缺口与蛋白质目标</h3>
+            <p>结合 Mifflin–St Jeor、活动系数、MET 运动和蛋白热效应计算每日净摄入与缺口。</p>
+          </article>
+          <article>
+            <div class="feature-icon">势</div>
+            <h3>趋势不制造假数据</h3>
+            <p>7 / 14 / 30 天统计只纳入真正有记录的日子，避免把“没记录”当成零摄入。</p>
+          </article>
+          <article class="feature-wide">
+            <div class="feature-icon rose">AI</div>
+            <h3>助手知道今天发生了什么</h3>
+            <p>提问时会把当天饮食、运动、缺口、蛋白质摄入和近 7 天趋势注入上下文，让回答针对你的真实数据。</p>
+          </article>
+        </div>
+      </section>
+
+      <section class="assistant-section section" id="assistant">
+        <div class="section-title">
+          <span>02 / ASSISTANT</span>
+          <h2>不是通用聊天，是带上下文的饮食助手。</h2>
+          <p>接口、模型、思考强度都由你决定；没有配置 AI，也仍然可以完整记录。</p>
+        </div>
+
+        <div class="phone-row">
+          <article class="phone">
+            <div class="speaker"></div>
+            <div class="screen food-screen">
+              <div class="mini-head"><b>饮食记录</b><span>今天 ›</span></div>
+              <div class="metric">
+                <small>今日热量缺口</small><strong>482 <i>kcal</i></strong>
+                <div class="progress"><span></span></div>
+              </div>
+              <div class="row-card">
+                <div><i>✓</i><span>鸡蛋</span><b>2 份</b></div>
+                <div><i>✓</i><span>米饭</span><b>1 份</b></div>
+                <div class="off"><i></i><span>鸡胸肉</span><b>0 份</b></div>
+              </div>
+              <div class="protein-row">
+                <span>蛋白质</span><b>86 / 112g</b>
+              </div>
+            </div>
+          </article>
+
+          <article class="phone phone-ai">
+            <div class="speaker"></div>
+            <div class="screen ai-screen">
+              <div class="mini-head"><b>AI 助手</b><img src="assets/avatar.png" alt="" /></div>
+              <div class="context-grid">
+                <div><small>缺口</small><b>482</b></div>
+                <div><small>蛋白</small><b>86g</b></div>
+                <div><small>体重</small><b>68.4</b></div>
+              </div>
+              <div class="bubble user">这个缺口速度健康吗？</div>
+              <div class="bubble bot">
+                目前记录显示缺口 482 kcal，接近你的 500 kcal 目标。蛋白质还差约 26g，
+                晚餐可以优先补一份高蛋白食物。
+              </div>
+              <div class="ai-input"><span>问点什么…</span><b>↑</b></div>
+            </div>
+          </article>
+
+          <article class="phone">
+            <div class="speaker"></div>
+            <div class="screen trend-screen">
+              <div class="mini-head"><b>趋势</b><span>最近 7 天</span></div>
+              <div class="trend-metrics">
+                <div><small>日均缺口</small><b>436</b></div>
+                <div><small>达标</small><b>5/6</b></div>
+              </div>
+              <div class="bars">
+                <i style="height: 48%"></i><i style="height: 74%; background:#e879a5"></i>
+                <i style="height: 62%"></i><i style="height: 85%"></i>
+                <i style="height: 54%"></i><i style="height: 68%"></i><i class="empty"></i>
+              </div>
+              <div class="list-card">
+                <div><span>今天</span><b class="green">+482</b></div>
+                <div><span>昨天</span><b class="green">+517</b></div>
+                <div><span>12月10日</span><b class="red">-74</b></div>
+              </div>
+            </div>
+          </article>
+        </div>
+      </section>
+
+      <section class="section engineering">
+        <div class="section-title">
+          <span>03 / ENGINEERING</span>
+          <h2>为什么它既能在离线状态下跑，也能连接各种 AI 服务？</h2>
+        </div>
+        <div class="engineer-grid">
+          <article>
+            <span>01</span>
+            <h3>原生 HTTP 中转</h3>
+            <p>Java 层使用 HttpURLConnection 请求模型服务，绕开 WebView 的 CORS 限制，因此可连接更多自建和第三方兼容接口。</p>
+          </article>
+          <article>
+            <span>02</span>
+            <h3>数据先注入上下文</h3>
+            <p>每次提问都组装当日身体、饮食、运动、缺口与近期趋势，AI 回答不再脱离应用里的真实记录。</p>
+          </article>
+          <article>
+            <span>03</span>
+            <h3>兼容多套思考参数</h3>
+            <p>同时发送 reasoning_effort、thinking budget 和 enable_thinking，不支持的服务可以忽略或由用户关闭。</p>
+          </article>
+          <article>
+            <span>04</span>
+            <h3>图片在本地压缩</h3>
+            <p>选中的食物图片先压缩再发送，降低流量和请求体大小；视觉模型支持情况也会在界面中提示。</p>
+          </article>
+        </div>
+      </section>
+
+      <section class="section split">
+        <article class="info-panel privacy">
+          <span>PRIVACY</span>
+          <h2>记录留在本机，发送由你决定。</h2>
+          <p>日常记录只进入 WebView 的 localStorage，不联网、不建立账号。只有主动使用 AI 时，问题、图片和上下文才会发给你配置的服务商。</p>
+          <ul>
+            <li>关闭系统自动备份与设备迁移</li>
+            <li>仅申请 INTERNET 权限</li>
+            <li>API Key 只保存在本机</li>
+          </ul>
+        </article>
+        <article class="info-panel limits">
+          <span>BOUNDARIES</span>
+          <h2>边界也要讲清楚。</h2>
+          <p>这个项目是个人效率工具，不是医疗产品，也不把大模型当成营养师。</p>
+          <ul>
+            <li>API Key 目前未加密存储</li>
+            <li>视觉能力依赖模型，识别可能不准</li>
+            <li>AI 上下文仅保留最近 8 条</li>
+            <li>极端节食或疾病问题应咨询专业人士</li>
+          </ul>
+        </article>
+      </section>
+
+      <section class="section build-section" id="build">
+        <div>
+          <span>BUILD IT YOURSELF</span>
+          <h2>从源码构建</h2>
+          <p>JDK 17、Android SDK 34，仓库提供免 Gradle 构建脚本与自动 APK 发布工作流。</p>
+        </div>
+        <pre><code><span>git clone</span> https://github.com/xinglight7/calorie-ai.git
+<span>cd</span> calorie-ai
+
+<span># 配置 JDK 17 / Android SDK 后</span>
+./build-apk.sh</code></pre>
+      </section>
+
+      <section class="cta">
+        <span>OPEN SOURCE PROJECT</span>
+        <h2>如果这个“记录 + AI”的组合有意思，欢迎在仓库留下一个 Star。</h2>
+        <p>源码、自动构建、接口说明和后续改进都整理在 GitHub 仓库中。</p>
+        <div>
+          <a class="cta-main" href="https://github.com/xinglight7/calorie-ai" target="_blank" rel="noreferrer">
+            前往 GitHub <span>↗</span>
+          </a>
+          <a
+            class="cta-download"
+            href="https://github.com/xinglight7/calorie-ai/releases/download/latest-apk/calorie-ai.apk"
+          >
+            下载 APK ↓
+          </a>
+        </div>
+      </section>
+    </main>
+
+    <footer>
+      <span>热量 AI · Calorie AI</span>
+      <a href="https://xinglight7.github.io">返回 XingLight 个人主页 →</a>
+    </footer>
+  </body>
+</html>
