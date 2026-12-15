@@ -4,6 +4,8 @@ on:
   push:
     branches:
       - main
+    paths-ignore:
+      - 'docs/downloads/**'
     tags: ['v*']
   workflow_dispatch:
 
@@ -85,3 +87,19 @@ jobs:
             未配置正式签名时使用 CI 签名，适合直接安装与测试。
           files: build/calorie-ai.apk
           make_latest: true
+
+      # 同源静态文件：展示页点击按钮后直接下载，不经过 GitHub 页面。
+      - name: Publish APK to GitHub Pages
+        if: github.ref == 'refs/heads/main'
+        run: |
+          mkdir -p docs/downloads
+          cp build/calorie-ai.apk docs/downloads/calorie-ai.apk
+          if git diff --quiet -- docs/downloads/calorie-ai.apk; then
+            echo "APK on Pages is already current."
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add docs/downloads/calorie-ai.apk
+          git commit -m "Update direct-download APK"
+          git push origin HEAD:main
