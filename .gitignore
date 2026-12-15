@@ -4,6 +4,7 @@ local.properties
 .idea/
 build/
 *.apk
+!docs/downloads/calorie-ai.apk
 *.ap_
 *.dex
 
