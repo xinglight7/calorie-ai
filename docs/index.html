@@ -5,10 +5,10 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta
       name="description"
-      content="热量 AI v1.4：离线记录饮食、运动与体重，新增常用 AI 服务商预设，再让可选助手基于真实数据进行分析。"
+      content="热量 AI v1.9：新增千焦换算、目标体重预测、复制昨天记录与 CSV 导出，并强化备份和 AI 上下文可靠性。"
     />
     <meta name="theme-color" content="#0d1210" />
-    <title>热量 AI v1.4 · Calorie AI</title>
+    <title>热量 AI v1.9 · Calorie AI</title>
     <link rel="icon" href="assets/icon.png" />
     <link rel="stylesheet" href="style.css" />
   </head>
@@ -23,7 +23,7 @@
       </a>
       <nav>
         <a href="#download">下载</a>
-        <a href="#release">v1.4</a>
+        <a href="#release">v1.9</a>
         <a href="#features">功能</a>
         <a href="#assistant">AI 助手</a>
         <a href="#build">构建</a>
@@ -41,7 +41,7 @@
     <main id="top">
       <section class="hero">
         <div class="hero-copy">
-          <div class="eyebrow"><span></span> V1.4 · LOCAL-FIRST · AI OPTIONAL</div>
+          <div class="eyebrow"><span></span> V1.9 · LOCAL-FIRST · AI OPTIONAL</div>
           <h1>记录交给本地，<br /><span>分析交给 AI。</span></h1>
           <p>
             一个以真实记录为主体的 Android 热量管理工具。饮食、运动、趋势、
@@ -88,7 +88,7 @@
 
       <section class="download-panel" id="download">
         <div class="download-copy">
-          <div class="download-kicker"><span></span> V1.4 · ANDROID 7.0+</div>
+          <div class="download-kicker"><span></span> V1.9 · ANDROID 7.0+</div>
           <h2>下载安装，<br /><em>记录与 AI 都在一个 App 里。</em></h2>
           <p>
             安装包由 GitHub Actions 自动构建。记录功能无需账号、无需联网；
@@ -112,7 +112,7 @@
             </a>
           </div>
           <div class="download-meta">
-            <span>v1.4</span><span>自动构建</span><span>离线记录</span><span>AI 可选</span>
+            <span>v1.9</span><span>自动构建</span><span>离线记录</span><span>AI 可选</span>
           </div>
         </div>
         <ol class="install-guide">
@@ -135,48 +135,66 @@
       </section>
 
       <section class="stats">
-        <article><strong>6</strong><span>核心页面</span></article>
+        <article><strong>7</strong><span>核心页面</span></article>
         <article><strong>0</strong><span>记录功能账号</span></article>
-        <article><strong>1.4</strong><span>当前版本</span></article>
+        <article><strong>1.9</strong><span>当前版本</span></article>
         <article><strong>100%</strong><span>可选 AI 配置权</span></article>
       </section>
 
       <section class="release-section section" id="release">
         <div class="release-head">
           <div>
-            <span>WHAT'S NEW · 2026.12.12</span>
-            <h2>v1.4：<br /><em>把接入 AI 的门槛降下来。</em></h2>
+            <span>WHAT'S NEW · 2026.12.22</span>
+            <h2>v1.9：<br /><em>把记录、换算和 AI 做扎实。</em></h2>
           </div>
-          <div class="version-stamp">v1.4<small>VERSION CODE 5</small></div>
+          <div class="version-stamp">v1.9<small>VERSION CODE 10</small></div>
         </div>
         <div class="release-grid">
           <article class="release-main">
             <span>01</span>
-            <h3>服务商快速预设</h3>
+            <h3>千焦换算页面</h3>
             <p>
-              内置 DeepSeek、硅基流动、OpenRouter、月之暗面 Kimi、智谱 GLM
-              和自定义入口。选中后自动填入常用接口地址，只需要补 API Key。
+              按包装标签的基准克数换算整包与多包热量，支持实时计算、保存常用包装，
+              并可以直接把换算结果加入食物清单。
             </p>
             <div class="provider-list">
-              <b>DeepSeek</b><b>硅基流动</b><b>OpenRouter</b><b>Kimi</b><b>智谱 GLM</b><b>自定义</b>
+              <b>kJ → kcal</b><b>每 100g</b><b>每份 30g</b><b>整包净含量</b><b>多包计算</b>
             </div>
           </article>
           <article>
             <span>02</span>
-            <h3>官方地址 / 反代自由切换</h3>
-            <p>可以一键使用服务商官方地址，也可以清空后填入自己的中转站，Key 跟着当前地址走。</p>
+            <h3>目标体重预测</h3>
+            <p>根据最近实际体重变化速度估算还需多少天，并提示最近趋势是否正在走反方向。</p>
           </article>
           <article>
             <span>03</span>
-            <h3>DeepSeek 默认模型回退</h3>
-            <p>如果 `/models` 接口不可用，可以直接选择 `deepseek-chat` 或 `deepseek-reasoner`。</p>
+            <h3>复制昨天记录</h3>
+            <p>饮食和运动都能一键复制昨天已经勾选的项目，减少重复记录。</p>
           </article>
           <article class="release-wide">
             <span>04</span>
-            <h3>错误提示更像人话</h3>
+            <h3>备份与 CSV 导出</h3>
             <p>
-              选择服务商后切换地址会清掉旧模型；403/401 会提醒检查对应服务商的 Key，
-              402 提示余额不足，429 提示频率或额度限制，不再只抛一串 HTTP 状态码。
+              新增月度 CSV 导出并保存到 Android“下载”目录；JSON 备份改用原生文件选择桥接，
+              导出时自动移除 API Key，导入时保留当前 AI 和换算配置。
+            </p>
+          </article>
+          <article>
+            <span>05</span>
+            <h3>AI 上下文修复</h3>
+            <p>真实数据同时写入用户消息，过滤无效历史、避免重复消息，并在思考参数不兼容时自动重试。</p>
+          </article>
+          <article>
+            <span>06</span>
+            <h3>存储与计算保护</h3>
+            <p>限制对话历史和图片持久化，避免本地存储被撑满；为年龄、身高、体重和活动系数增加安全范围。</p>
+          </article>
+          <article>
+            <span>07</span>
+            <h3>界面与单位细节</h3>
+            <p>
+              底部导航适配第 7 个页面；修复“100g/250ml”等量词在 AI 上下文中被连读成错误份数的问题，
+              并明确“缺口”指热量缺口而不是其他含义。
             </p>
           </article>
         </div>
@@ -217,7 +235,7 @@
         <div class="section-title">
           <span>02 / ASSISTANT</span>
           <h2>不是通用聊天，是带上下文的饮食助手。</h2>
-          <p>v1.4 可以直接从常用服务商预设开始，接口、模型和思考强度仍然由你决定。</p>
+          <p>v1.9 继续支持常用服务商预设，并修复上下文注入、重复消息和思考参数兼容问题。</p>
         </div>
 
         <div class="phone-row">
@@ -367,7 +385,7 @@
     </main>
 
     <footer>
-      <span>热量 AI · Calorie AI · v1.4</span>
+      <span>热量 AI · Calorie AI · v1.9</span>
       <a href="https://xinglight7.github.io">返回 XingLight 个人主页 →</a>
     </footer>
   </body>

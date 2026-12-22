@@ -100,9 +100,29 @@ public class MainActivity extends Activity {
                 fileCallback = cb;
                 android.content.Intent i = new android.content.Intent(android.content.Intent.ACTION_GET_CONTENT);
                 i.addCategory(android.content.Intent.CATEGORY_OPENABLE);
-                i.setType("image/*");
+
+                // 按页面传入的 accept 决定类型：图片选图用 image/*，导入备份用 application/json
+                String accept = "";
                 try {
-                    startActivityForResult(android.content.Intent.createChooser(i, "选择图片"), REQ_PICK);
+                    String[] types = params != null ? params.getAcceptTypes() : null;
+                    if (types != null && types.length > 0) accept = types[0] == null ? "" : types[0];
+                } catch (Exception ignored) { }
+                boolean wantJson = accept.contains("json") || accept.contains(".json");
+                boolean wantImage = accept.contains("image") && !wantJson;
+
+                if (wantJson) {
+                    i.setType("*/*");
+                    // 部分文件管理器不认 application/json，用 */* 再过滤更稳
+                    i.putExtra(android.content.Intent.EXTRA_MIME_TYPES,
+                            new String[]{"application/json", "text/plain", "application/octet-stream"});
+                } else if (wantImage) {
+                    i.setType("image/*");
+                } else {
+                    i.setType("*/*");
+                }
+
+                try {
+                    startActivityForResult(android.content.Intent.createChooser(i, wantJson ? "选择备份文件" : "选择图片"), REQ_PICK);
                 } catch (Exception e) {
                     fileCallback = null;
                     return false;
@@ -196,6 +216,78 @@ public class MainActivity extends Activity {
 
         @JavascriptInterface
         public void toast(String msg) { toastJs(msg); }
+
+        /** 保存任意文本文件到「下载」目录。供 CSV 导出使用。 */
+        @JavascriptInterface
+        public void saveText(final String fileName, final String content, final String mime) {
+            pool.execute(new Runnable() {
+                public void run() {
+                    try {
+                        String name = fileName == null || fileName.isEmpty() ? ("热量AI-" + localToday() + ".txt") : fileName;
+                        if (Build.VERSION.SDK_INT >= 29) {
+                            android.content.ContentValues cv = new android.content.ContentValues();
+                            cv.put(android.provider.MediaStore.MediaColumns.DISPLAY_NAME, name);
+                            cv.put(android.provider.MediaStore.MediaColumns.MIME_TYPE, mime == null ? "text/plain" : mime);
+                            cv.put(android.provider.MediaStore.MediaColumns.RELATIVE_PATH,
+                                    android.os.Environment.DIRECTORY_DOWNLOADS);
+                            Uri uri = getContentResolver().insert(
+                                    android.provider.MediaStore.Downloads.EXTERNAL_CONTENT_URI, cv);
+                            if (uri == null) throw new Exception("无法创建文件");
+                            OutputStream os = getContentResolver().openOutputStream(uri);
+                            os.write(content.getBytes("UTF-8"));
+                            os.flush();
+                            os.close();
+                            toastJs("已保存到 下载/" + name);
+                        } else {
+                            java.io.File dir = getExternalFilesDir(null);
+                            java.io.File f = new java.io.File(dir, name);
+                            java.io.FileOutputStream fo = new java.io.FileOutputStream(f);
+                            fo.write(content.getBytes("UTF-8"));
+                            fo.close();
+                            toastJs("已保存到 " + f.getAbsolutePath());
+                        }
+                    } catch (Exception e) {
+                        toastJs("保存失败: " + e.getMessage());
+                    }
+                }
+            });
+        }
+
+        /** 把备份 JSON 写到「下载」目录（Android 10+ 走 MediaStore，无需存储权限） */
+        @JavascriptInterface
+        public void saveBackup(final String json) {
+            pool.execute(new Runnable() {
+                public void run() {
+                    try {
+                        String name = "热量AI备份-" + localToday() + ".json";
+                        if (Build.VERSION.SDK_INT >= 29) {
+                            android.content.ContentValues cv = new android.content.ContentValues();
+                            cv.put(android.provider.MediaStore.MediaColumns.DISPLAY_NAME, name);
+                            cv.put(android.provider.MediaStore.MediaColumns.MIME_TYPE, "application/json");
+                            cv.put(android.provider.MediaStore.MediaColumns.RELATIVE_PATH,
+                                    android.os.Environment.DIRECTORY_DOWNLOADS);
+                            Uri uri = getContentResolver().insert(
+                                    android.provider.MediaStore.Downloads.EXTERNAL_CONTENT_URI, cv);
+                            if (uri == null) throw new Exception("无法创建文件");
+                            OutputStream os = getContentResolver().openOutputStream(uri);
+                            os.write(json.getBytes("UTF-8"));
+                            os.flush();
+                            os.close();
+                            toastJs("已保存到 下载/" + name);
+                        } else {
+                            java.io.File dir = getExternalFilesDir(null);
+                            java.io.File f = new java.io.File(dir, name);
+                            java.io.FileOutputStream fo = new java.io.FileOutputStream(f);
+                            fo.write(json.getBytes("UTF-8"));
+                            fo.close();
+                            toastJs("已保存到 " + f.getAbsolutePath());
+                        }
+                    } catch (Exception e) {
+                        toastJs("保存失败: " + e.getMessage());
+                    }
+                }
+            });
+        }
     }
 
     private void reply(final String reqId, final int code, final String body, final String err) {

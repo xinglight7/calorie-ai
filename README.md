@@ -8,7 +8,7 @@
 
 记录完全离线可用；AI 助手可选，支持用户自己配置 OpenAI 兼容接口。
 
-![Version](https://img.shields.io/badge/VERSION-1.4-E879A5?style=flat-square)
+![Version](https://img.shields.io/badge/VERSION-1.9-E879A5?style=flat-square)
 
 <a href="https://github.com/xinglight7/calorie-ai/releases/download/latest-apk/calorie-ai.apk">
   <img src="https://img.shields.io/badge/%E7%AB%8B%E5%8D%B3%E4%B8%8B%E8%BD%BD-Android_APK-E879A5?style=for-the-badge&amp;logo=android&amp;logoColor=09120D" alt="立即下载 Android APK" height="46" />
@@ -21,14 +21,17 @@
 
 </div>
 
-## v1.4 更新
+## v1.9 更新
 
-- 新增 DeepSeek、硅基流动、OpenRouter、月之暗面 Kimi、智谱 GLM 和自定义服务商快速预设。
-- 选择服务商后只需要补 API Key，可以一键使用官方地址或填入自己的中转站地址。
-- 切换服务商时会清空旧模型，避免把上一家的模型名发到新接口。
-- DeepSeek 支持在模型列表拉取失败时直接选择 `deepseek-chat` 或 `deepseek-reasoner`。
-- 新增 401/403 Key 无效、402 余额不足、429 频率或额度限制等更明确的错误提示。
-- 应用版本更新为 `versionCode 5 / versionName 1.4`。
+- 新增“换算”页面：把包装标签上的千焦按基准克数换算为整包/多包热量，支持保存常用换算记录、把结果加入食物清单。
+- 新增目标体重与达成时间预测：依据最近实际体重变化速度估算还需多少天，并提示趋势是否走反。
+- 饮食和运动页支持一键复制昨天的记录，减少每天重复勾选。
+- 设置页支持导出当前月份 CSV，并直接保存到 Android“下载”目录。
+- 备份导入导出改为原生文件桥接：可正确选择 JSON，备份保存到“下载”，导出时自动移除 API Key。
+- AI 助手修复上下文可靠性：真实数据同时写入 user 消息，过滤无效历史、避免重复提问；接口不兼容思考参数时自动用简化参数重试。
+- 优化本地存储：自动限制对话条数并在持久化时移除大体积图片，避免 localStorage 被图片撑满。
+- 增加身体数据范围校验、换算历史、复制昨天记录等保护性细节，并压缩底部导航适配第 7 个页面。
+- 应用版本更新为 `versionCode 10 / versionName 1.9`。
 
 ## 下载与安装
 
@@ -51,7 +54,7 @@ https://github.com/xinglight7/calorie-ai/releases/download/latest-apk/calorie-ai
 
 ## 主次关系
 
-**核心是记录**（五个页面，全部离线）：
+**核心是记录与换算**（六个页面，全部离线）：
 
 | 页面 | 作用 |
 |---|---|
@@ -59,9 +62,10 @@ https://github.com/xinglight7/calorie-ai/releases/download/latest-apk/calorie-ai
 | 运动 | MET 换算消耗 |
 | 趋势 | 7/14/30 天缺口统计、柱状图、明细 |
 | 体重 | 日历、30 天曲线、7 日均值 |
+| 换算 | 千焦转大卡、整包/多包热量、常用包装记录 |
 | 设置 | 身体数据、清单编辑、备份导入导出 |
 
-**AI 是第六个页面（助手）**，它读取上面的真实数据来回答，不是独立的聊天软件。
+**AI 是第七个页面（助手）**，它读取上面的真实数据来回答，不是独立的聊天软件。
 
 ## 计算依据
 

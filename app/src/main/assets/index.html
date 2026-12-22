@@ -116,8 +116,8 @@ textarea{min-height:78px;resize:vertical;font-size:13px;font-family:ui-monospace
 
 /* tabs */
 .tabs{position:fixed;left:0;right:0;bottom:0;z-index:30;display:flex;background:rgba(16,21,18,.97);border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom)}
-.tabs button{flex:1;padding:10px 0 8px;font-size:10.5px;color:var(--dim);display:flex;flex-direction:column;align-items:center;gap:3px}
-.tabs button .ic{font-size:17px;line-height:1}
+.tabs button{flex:1;padding:9px 0 7px;font-size:9.5px;color:var(--dim);display:flex;flex-direction:column;align-items:center;gap:3px}
+.tabs button .ic{font-size:15px;line-height:1}
 .tabs button.on{color:var(--acc)}
 
 .toast{position:fixed;left:50%;bottom:calc(96px + env(safe-area-inset-bottom));transform:translate(-50%,12px);background:#22302a;border:1px solid var(--line);color:var(--tx);padding:9px 16px;border-radius:20px;font-size:13px;opacity:0;pointer-events:none;transition:.22s;z-index:99;max-width:88vw;text-align:center}
@@ -171,6 +171,21 @@ textarea{min-height:78px;resize:vertical;font-size:13px;font-family:ui-monospace
   padding:10px 4px;font-size:12.5px;font-weight:500;color:var(--tx)}
 .preset.on{background:#22402e;border-color:var(--acc);color:var(--acc);font-weight:600}
 .preset:active{border-color:var(--acc)}
+
+/* ---- 千焦换算 ---- */
+.conv-result{margin-top:12px;border-top:1px solid var(--line);padding-top:12px}
+.conv-main{display:flex;justify-content:space-between;align-items:flex-end;margin-bottom:10px}
+.conv-main .k{font-size:12px;color:var(--dim)}
+.conv-main .v{font-size:30px;font-weight:700;line-height:1.1;letter-spacing:-.5px}
+.conv-main .v .u{font-size:13px;font-weight:500;color:var(--dim);margin-left:3px}
+.conv-result .grid4{border-top:0;padding-top:0}
+
+/* ---- 目标体重 ---- */
+.goalbox{margin-top:12px;border-top:1px solid var(--line);padding-top:11px}
+.goalhead{display:flex;align-items:center;gap:8px}
+.goalhead span{font-size:12px;color:var(--dim);flex:1}
+.goalhead b{font-size:15px;color:var(--acc)}
+.goalhead .btn{margin-left:4px}
 </style>
 </head>
 <body>
@@ -194,6 +209,7 @@ textarea{min-height:78px;resize:vertical;font-size:13px;font-family:ui-monospace
   <button data-act="tab" data-tab="trend"><span class="ic">📉</span>趋势</button>
   <button data-act="tab" data-tab="wt"><span class="ic">⚖️</span>体重</button>
   <button data-act="tab" data-tab="ai"><span class="ic">💬</span>助手</button>
+  <button data-act="tab" data-tab="conv"><span class="ic">🧮</span>换算</button>
   <button data-act="tab" data-tab="set"><span class="ic">⚙️</span>设置</button>
 </nav>
 
@@ -223,7 +239,7 @@ const KEY = 'calorie_tracker_v1';
 function DEFAULTS() {
   return {
     v: 1,
-    profile: { sex: 'male', age: 30, height: 175, weight: 70, activity: 1.35, tef: 25, target: 500, weighTime: '07:30', proteinMode: 'cut' },
+    profile: { sex: 'male', age: 30, height: 175, weight: 70, activity: 1.35, tef: 25, target: 500, weighTime: '07:30', proteinMode: 'cut', goalWeight: 0 },
     onboarded: false,
     foods: [
       { id: 'f1',  name: '鸡蛋',           unit: '个',     kcal: 70,  p: 6,   c: 0.5, f: 5 },
@@ -262,11 +278,36 @@ function load() {
   S.foods = Array.isArray(S.foods) ? S.foods : DEFAULTS().foods;
   S.exercises = Array.isArray(S.exercises) ? S.exercises : DEFAULTS().exercises;
   S.log = S.log && typeof S.log === 'object' ? S.log : {};
+  S.conv = (S.conv && typeof S.conv === 'object') ? S.conv : { kj: '', base: 100, weight: '', servings: 1 };
+  if (S.conv.base === undefined || S.conv.base === null) S.conv.base = 100;
+  if (!Array.isArray(S.convHistory)) S.convHistory = [];
 }
+/* localStorage 只有 5MB 左右，历史里的图片 base64 每张 150-300KB，
+   几张就能把存储撑爆，导致所有记录都存不进去。
+   所以存盘时：① 去掉历史图片 ② 限制历史条数。内存中的图片仍可用于本次会话。 */
 function save() {
   if (!storageOK) return;
-  try { localStorage.setItem(KEY, JSON.stringify(S)); }
-  catch (e) { toast('保存失败：浏览器限制本地存储，请导出备份'); }
+  try {
+    const copy = JSON.parse(JSON.stringify(S));
+    if (copy.ai) {
+      if (Array.isArray(copy.ai.history)) {
+        copy.ai.history = copy.ai.history
+          .filter(m => m && !m.pending)
+          .slice(-40)
+          .map(m => {
+            if (m.images && m.images.length) {
+              const o = Object.assign({}, m);
+              delete o.images;
+              return o;
+            }
+            return m;
+          });
+      }
+    }
+    localStorage.setItem(KEY, JSON.stringify(copy));
+  } catch (e) {
+    toast('保存失败：存储空间可能已满，请导出备份后清理对话');
+  }
 }
 function probeStorage() {
   try { localStorage.setItem('__probe', '1'); localStorage.removeItem('__probe'); return true; }
@@ -404,9 +445,9 @@ function render(keepScroll = true) {
 
   // 趋势页看的是区间，顶部日期导航对它没有意义，隐藏并给出说明
   const nav = document.querySelector('.datenav');
-  const isTrend = cur.tab === 'trend';
-  if (nav && nav.style) nav.style.visibility = isTrend ? 'hidden' : 'visible';
-  if (!isTrend) $('#dlabel').textContent = `周${wd} · ${rel}`;
+  const hideNav = cur.tab === 'trend' || cur.tab === 'conv';
+  if (nav && nav.style) nav.style.visibility = hideNav ? 'hidden' : 'visible';
+  if (!hideNav) $('#dlabel').textContent = `周${wd} · ${rel}`;
 
   document.querySelectorAll('.tabs button').forEach(b => {
     b.classList.toggle('on', b.dataset.tab === cur.tab);
@@ -428,6 +469,7 @@ function render(keepScroll = true) {
   else if (cur.tab === 'trend') m.innerHTML = trendHTML();
   else if (cur.tab === 'wt') m.innerHTML = weightHTML();
   else if (cur.tab === 'ai') m.innerHTML = aiTabHTML(cur.date);
+  else if (cur.tab === 'conv') m.innerHTML = convHTML();
   else m.innerHTML = settingsHTML();
 
   // 恢复滚动位置（内容变短时浏览器会自动收敛，不会卡在空白处）
@@ -643,7 +685,10 @@ function foodHTML() {
   <section class="card">
     <h3>今日饮食 <span class="hint">点方框打勾，+ / − 改份数</span></h3>
     ${S.foods.length ? rows : '<div class="empty">还没有食物，去「设置」里添加或批量导入</div>'}
-    <div class="btnrow"><button class="btn sm" data-act="clearFood">清空今日饮食</button></div>
+    <div class="btnrow">
+      <button class="btn sm" data-act="clearFood">清空今日饮食</button>
+      <button class="btn sm" data-act="copyPrevFood">复制昨天的饮食</button>
+    </div>
   </section>`;
 }
 
@@ -673,7 +718,10 @@ function exHTML() {
   <section class="card">
     <h3>今日运动 <span class="hint">MET × 3.5 × 体重 ÷ 200 × 分钟</span></h3>
     ${S.exercises.length ? rows : '<div class="empty">还没有运动项，去「设置」里添加</div>'}
-    <div class="btnrow"><button class="btn sm" data-act="clearEx">清空今日运动</button></div>
+    <div class="btnrow">
+      <button class="btn sm" data-act="clearEx">清空今日运动</button>
+      <button class="btn sm" data-act="copyPrevEx">复制昨天的运动</button>
+    </div>
   </section>`;
 }
 
@@ -873,7 +921,59 @@ function weightHTML() {
       <div><div class="sk">30天变化</div><div class="sv ${chg < 0 ? 'acc' : chg > 0 ? 'bad' : ''}">${pts.length >= 2 ? (chg > 0 ? '+' : '') + r1(chg) : '—'}</div></div>
     </div>
     <div class="note">单日体重受水分、盐分、排便影响，抖 0.5–1kg 是正常的。看 7 日均线和 30 天趋势，别被某一天吓到。</div>
+
+    ${goalWeightHTML(pts)}
   </section>`;
+}
+
+/* 目标体重与达成时间预测
+   用最近一段时间的实际体重变化速度外推，比按缺口公式算更可靠（公式是估算，体重是实测）。 */
+function goalWeightHTML(pts) {
+  const goal = num(S.profile.goalWeight, 0);
+  const latest = pts.length ? pts[pts.length - 1].w : 0;
+
+  if (!goal) {
+    return `<div class="btnrow" style="margin-top:10px">
+      <button class="btn sm" data-act="setGoal">设置目标体重</button>
+    </div>`;
+  }
+
+  // 用最早和最晚的有效体重算速度（至少 2 个点）
+  let eta = null, ratePerWeek = null;
+  if (pts.length >= 2) {
+    const first = pts[0], last = pts[pts.length - 1];
+    const days = Math.max(1, Math.round((new Date(last.d) - new Date(first.d)) / 86400000));
+    const delta = last.w - first.w;                 // 正=涨，负=降
+    ratePerWeek = (delta / days) * 7;
+    if (Math.abs(delta) > 0.05) {
+      const need = goal - latest;                   // 正=还要降，负=还要涨
+      if (Math.sign(need) === Math.sign(delta)) {
+        eta = Math.round(days * (need / delta));    // 按当前速度还要多少天
+      }
+    }
+  }
+
+  const done = latest && Math.abs(latest - goal) < 0.3;
+  const rightDir = latest && ((goal < latest && ratePerWeek < 0) || (goal > latest && ratePerWeek > 0));
+
+  return `
+  <div class="goalbox">
+    <div class="goalhead">
+      <span>目标体重</span>
+      <b>${r1(goal)} kg</b>
+      <button class="btn sm" data-act="setGoal">改</button>
+    </div>
+    ${done ? '<div class="note" style="color:var(--acc)">已达成目标。可以设置新目标或切到维持。</div>' : ''}
+    ${!done && eta != null && rightDir
+      ? `<div class="note">按最近 ${pts.length} 次变化速度（约 ${ratePerWeek > 0 ? '+' : ''}${r1(ratePerWeek)} kg/周），预计还需 <b>${eta} 天</b>（约 ${r1(eta / 7)} 周）。</div>`
+      : ''}
+    ${!done && pts.length >= 2 && !rightDir
+      ? `<div class="note" style="color:var(--warn)">最近趋势是往反方向走的（${ratePerWeek > 0 ? '+' : ''}${r1(ratePerWeek)} kg/周），按现在不会到目标。</div>`
+      : ''}
+    ${!done && pts.length < 2
+      ? '<div class="note">至少记录 2 次体重才能估算达成时间。</div>'
+      : ''}
+  </div>`;
 }
 
 function spark(pts) {
@@ -987,6 +1087,7 @@ function settingsHTML() {
     <div class="btnrow">
       <button class="btn sm" data-act="exportJSON">导出备份</button>
       <button class="btn sm" data-act="importJSON">导入备份</button>
+      <button class="btn sm" data-act="exportCSV">导出月度 CSV</button>
     </div>
     <input type="file" id="fileIn" accept="application/json,.json" style="display:none">
     <div class="note">${storageOK ? '本地存储可用 ✓' : '⚠️ 本地存储不可用，数据不会保存，请每次导出备份'}</div>
@@ -1230,7 +1331,12 @@ function recordContext(date) {
   const e = S.log[date] || {};
   for (const [id, n] of Object.entries(e.foods || {})) {
     const fo = S.foods.find(x => x.id === id);
-    if (fo && n) eaten.push(`${fo.name}×${n}${fo.unit || '份'}`);
+    // 单位是"个/根/片"这类计件单位时直接拼；是"100g/250ml"这种量词时加空格，避免读成"×2100g"
+    if (fo && n) {
+      const u = fo.unit || '份';
+      const countable = /^(个|根|片|块|只|颗|杯|碗|勺|份)$/.test(u);
+      eaten.push(countable ? `${fo.name}×${n}${u}` : `${fo.name}×${n}份（每份${u}）`);
+    }
   }
   const exs = [];
   for (const [id, m] of Object.entries(e.exercises || {})) {
@@ -1252,6 +1358,18 @@ function recordContext(date) {
   ].join('\n');
 }
 
+/* 数据块：单独抽出来，system 和 user 两处都会用。
+   很多反代会丢弃或覆盖 system 消息，只靠 system 不可靠。 */
+function aiDataBlock(date) {
+  return [
+    '【以下是用户当前的真实数据，来自本 App 的记录，请基于这些回答】',
+    recordContext(date),
+    '【数据结束】',
+    '注意：这里的"缺口"指热量缺口（消耗减去摄入），不是股票或机械意义上的 gap。',
+    '缺口越大表示吃得越少；目标缺口是用户希望每天达到的差值。'
+  ].join('\n');
+}
+
 function aiSystemPrompt(date) {
   return [
     '你是一个中文营养与减脂助手，内嵌在一个热量记录 App 里。',
@@ -1262,6 +1380,7 @@ function aiSystemPrompt(date) {
     '---',
     '要求：',
     '1. 回答简洁具体，给数字和区间，不给含糊的套话。',
+    '1b. 用户说的"缺口"是热量缺口（TDEE 减摄入），不是股票跳空或机械间隙。',
     '2. 涉及热量一律用 kcal，蛋白/碳水/脂肪用克(g)。',
     '3. 如果用户的数据有问题（比如缺口过大、蛋白不足、记录缺失），直接指出。',
     '4. 不做医疗诊断。涉及疾病、用药、极端节食时，建议就医。',
@@ -1269,22 +1388,52 @@ function aiSystemPrompt(date) {
   ].join('\n');
 }
 
+/* 构造发给模型的消息。
+   history 里已包含本次用户消息和 pending 占位，所以：
+   - 跳过 pending / error / 空 assistant，避免畸形结构
+   - 最后一条 user 就是本次问题，不再重复追加 */
 function aiBuildMessages(userText, images, date) {
   const c = aiCfg();
   const msgs = [{ role: 'system', content: aiSystemPrompt(date) }];
-  for (const h of c.history.slice(-8)) {
-    if (h.role === 'assistant') msgs.push({ role: 'assistant', content: h.content });
-    else {
+
+  // 只取有效的历史（去掉 pending 占位、错误项、空内容）
+  const valid = c.history.filter(h => {
+    if (h.pending) return false;
+    if (h.error) return false;
+    if (h.role === 'assistant' && !h.content) return false;
+    return true;
+  });
+
+  // 最后一条 user 若是本次提问，排除它（下面统一追加），避免重复
+  let hist = valid.slice();
+  if (hist.length) {
+    const last = hist[hist.length - 1];
+    if (last.role === 'user' && last.content === userText &&
+        JSON.stringify(last.images || []) === JSON.stringify(images || [])) {
+      hist = hist.slice(0, -1);
+    }
+  }
+
+  for (const h of hist.slice(-8)) {
+    if (h.role === 'assistant') {
+      msgs.push({ role: 'assistant', content: h.content });
+    } else {
       const parts = [];
       if (h.content) parts.push({ type: 'text', text: h.content });
       if (Array.isArray(h.images)) for (const im of h.images) parts.push({ type: 'image_url', image_url: { url: im } });
       msgs.push({ role: 'user', content: parts.length === 1 && parts[0].type === 'text' ? parts[0].text : parts });
     }
   }
+
+  // 关键：数据同时放进本次 user 消息，防止 system 被中转站丢弃
+  const dataBlock = aiDataBlock(date);
+  const fullText = userText ? (dataBlock + '\n\n我的问题：' + userText) : dataBlock;
+
   const parts = [];
-  if (userText) parts.push({ type: 'text', text: userText });
+  parts.push({ type: 'text', text: fullText });
   if (images && images.length) for (const im of images) parts.push({ type: 'image_url', image_url: { url: im } });
   msgs.push({ role: 'user', content: parts.length === 1 && parts[0].type === 'text' ? parts[0].text : parts });
+
   return msgs;
 }
 
@@ -1388,11 +1537,35 @@ async function aiSend() {
 
     // 高档给更长超时
     const timeout = lv.key === 'ultra' ? 180000 : (lv.key === 'high' ? 120000 : 90000);
-    const res = await aiHttp('POST', aiEndpoints().chat, {
+    const chatUrl = aiEndpoints().chat;
+    const reqHeaders = {
       'Content-Type': 'application/json',
       'Authorization': 'Bearer ' + c.apiKey,
       'Accept': 'application/json'
-    }, JSON.stringify(body), timeout);
+    };
+
+    let res = await aiHttp('POST', chatUrl, reqHeaders, JSON.stringify(body), timeout);
+
+    /* 兼容性兜底：部分模型/中转站不接受思考参数，
+       或对 system 消息处理异常。失败或疑似丢上下文时，用最简参数重试一次。 */
+    const needRetry = (r) => {
+      if (r.status < 200 || r.status >= 300) {
+        return /reasoning|thinking|budget|effort|unsupported|invalid|unknown|param/i.test(r.text || '');
+      }
+      // 成功但回答明显没看到数据 → 也可能是参数问题
+      return /没有上下文|无法判断|没有任何数据|没有提供|请提供.{0,6}(数据|信息)/.test(r.text || '');
+    };
+
+    if (needRetry(res)) {
+      const simple = {
+        model: c.model,
+        messages: aiBuildMessages(text, imgs, cur.date),
+        temperature: 0.5,
+        stream: false
+      };
+      const res2 = await aiHttp('POST', chatUrl, reqHeaders, JSON.stringify(simple), timeout);
+      if (res2.status >= 200 && res2.status < 300) res = res2;
+    }
 
     if (res.status < 200 || res.status >= 300) {
       let detail = (res.text || '').slice(0, 300);
@@ -1430,6 +1603,166 @@ async function aiSend() {
 
 function aiScroll() {
   setTimeout(() => window.scrollTo(0, document.body.scrollHeight), 40);
+}
+
+
+/* ================================================================
+   千焦换算
+   ----------------------------------------------------------------
+   包装标签的基准重量不固定：有的是 kJ/100g，有的是"每份 30g"，
+   也有直接标整包。所以基准重量由用户填，不写死 100g。
+
+   计算：
+     每克热量(kcal) = 千焦 ÷ 4.184 ÷ 基准克数
+     一包热量(kcal) = 每克热量 × 这一包净含量
+     总热量(kcal)   = 一包热量 × 包数
+
+   1 kcal = 4.184 kJ
+   ================================================================ */
+
+const KJ_PER_KCAL = 4.184;
+
+/* 纯计算
+   rawKj   标签千焦
+   baseG   这个千焦对应的克数（标签基准，如 100 或 30）
+   weightG 这一包净含量(g)
+   servings 吃了几包 */
+function calcKj(rawKj, baseG, weightG, servings) {
+  const kj = num(rawKj, 0);
+  const base = num(baseG, 0);
+  const w = num(weightG, 0);
+  const n = Math.max(1, Math.round(num(servings, 1)));
+
+  const perGramKcal = (kj > 0 && base > 0) ? (kj / KJ_PER_KCAL) / base : 0;
+  const per100 = perGramKcal * 100;
+  const onePkg = perGramKcal * w;
+  const total = onePkg * n;
+
+  return { kj, base, w, n, perGramKcal, per100, onePkg, total };
+}
+
+function convHTML() {
+  const c = S.conv || {};
+  const r = calcKj(c.kj, c.base, c.weight, c.servings || 1);
+  const has = num(c.kj) > 0 && num(c.weight) > 0;
+
+  return `
+  <section class="card">
+    <h3>千焦换算 <span class="hint">按标签单位换算成整包热量</span></h3>
+
+    <div class="field"><label>标签上的千焦（kJ）</label><div class="ctl">
+      <input id="convKj" type="number" inputmode="decimal" step="1" min="0"
+        value="${c.kj == null ? '' : esc(c.kj)}" placeholder="例如 1600">
+    </div></div>
+
+    <div class="field"><label>这个千焦对应多少克</label><div class="ctl">
+      <input id="convBase" type="number" inputmode="decimal" step="0.1" min="0"
+        value="${c.base == null ? '' : esc(c.base)}" placeholder="100">
+    </div></div>
+    <div class="note" style="margin-top:-4px">
+      标签写「每 100g」就填 <b>100</b>；写「每份 30g」就填 <b>30</b>；写整包多少克就填整包克数。
+    </div>
+
+    <div class="field"><label>这一包净含量（g）</label><div class="ctl">
+      <input id="convWeight" type="number" inputmode="decimal" step="0.1" min="0"
+        value="${c.weight == null ? '' : esc(c.weight)}" placeholder="例如 58">
+    </div></div>
+
+    <div class="field"><label>吃了几包</label><div class="ctl">
+      <input id="convServings" type="number" inputmode="numeric" step="1" min="1"
+        value="${r.n}">
+    </div></div>
+
+    <div class="conv-result">
+      ${has ? convResultHTML(r) : '<div class="empty">填上面几个数就出结果</div>'}
+    </div>
+  </section>
+
+  ${(S.convHistory || []).length ? `<section class="card">
+    <h3>换算记录 <span class="hint">点一条重新填入</span></h3>
+    ${(S.convHistory || []).slice().reverse().map((h, i) => {
+      const idx = S.convHistory.length - 1 - i;
+      const rr = calcKj(h.kj, h.base, h.weight, 1);
+      return `<div class="row" data-act="convUseHist" data-i="${idx}">
+        <div class="info">
+          <div class="nm">${esc(h.name || '未命名')}</div>
+          <div class="sub">${r1(h.kj)} kJ / ${r1(h.base)}g · 一包 ${r1(h.weight)}g</div>
+        </div>
+        <div class="kcal acc">${r0(rr.onePkg)} kcal</div>
+        <button class="btn sm" data-act="convDelHist" data-i="${idx}">✕</button>
+      </div>`;
+    }).join('')}
+  </section>` : ''}
+
+  <section class="card">
+    <h3>换算说明</h3>
+    <div class="note" style="margin-top:0">
+      1 大卡（kcal）= 4.184 千焦（kJ）。国内包装营养表通常只标千焦，所以要把千焦除以 4.184。<br><br>
+      例 1（每 100g）：1600 kJ / 100g，一包 58g<br>
+      1600 ÷ 4.184 ÷ 100 = 3.824 kcal/g<br>
+      3.824 × 58 = <b>221.8 kcal</b><br><br>
+      例 2（每份 30g）：标签写「每份 30g 含 500kJ」，一包 58g：<br>
+      500 ÷ 4.184 ÷ 30 = 3.984 kcal/g<br>
+      3.984 × 58 = <b>231.1 kcal</b>
+    </div>
+  </section>`;
+}
+
+/* 结果区：初始渲染和实时更新共用 */
+function convResultHTML(r) {
+  return `
+    <div class="conv-main">
+      <div class="k">这${r.n > 1 ? ' ' + r.n + ' 包' : '包'}一共</div>
+      <div class="v acc">${r0(r.total)}<span class="u">kcal</span></div>
+    </div>
+    <div class="grid4">
+      <div><span>每 100g</span><b>${r1(r.per100)} kcal</b></div>
+      <div><span>一包（${r1(r.w)}g）</span><b>${r1(r.onePkg)} kcal</b></div>
+      <div><span>每克</span><b>${r1(r.perGramKcal * 100) / 100} kcal</b></div>
+      <div><span>标签基准</span><b>${r1(r.kj)} kJ / ${r1(r.base)}g</b></div>
+    </div>
+    <div class="fine">
+      ${r1(r.kj)} kJ ÷ 4.184 ÷ ${r1(r.base)}g = ${r1(r.perGramKcal * 1000) / 1000} kcal/g<br>
+      × ${r1(r.w)}g（一包）${r.n > 1 ? ` × ${r.n} 包` : ''} = <b>${r1(r.total)} kcal</b>
+    </div>
+    <div class="btnrow">
+      <button class="btn sm" data-act="convAddFood">把这一包加进食物清单</button>
+      <button class="btn sm" data-act="convSaveHist">存为常用记录</button>
+    </div>
+  `;
+}
+
+
+/* 把当前月的每日数据导出成 CSV，能直接进 Excel/WPS。
+   列：日期,净摄入,总消耗,缺口,运动消耗,体重,已吃
+   用 BOM 开头，否则 Excel 打开中文会乱码。 */
+function buildMonthCSV(dateStr) {
+  const d = parseYmd(dateStr);
+  const y = d.getFullYear(), m = d.getMonth();
+  const days = new Date(y, m + 1, 0).getDate();
+  const rows = [['日期', '净摄入(kcal)', '总消耗(kcal)', '缺口(kcal)', '运动(kcal)', '体重(kg)', '已吃']];
+  for (let i = 1; i <= days; i++) {
+    const ds = `${y}-${pad(m + 1)}-${pad(i)}`;
+    const rec = dayRecorded(ds);
+    if (!rec) continue;
+    const t = calc(ds);
+    const e = S.log[ds] || {};
+    const eaten = [];
+    for (const [id, n] of Object.entries(e.foods || {})) {
+      const fo = S.foods.find(x => x.id === id);
+      if (fo && n) eaten.push(fo.name + 'x' + n);
+    }
+    rows.push([
+      ds, Math.round(t.net), Math.round(t.burn), Math.round(t.deficit),
+      Math.round(t.ex), e.weight != null ? r1(e.weight) : '',
+      eaten.join('; ')
+    ]);
+  }
+  const esc = v => {
+    const s = String(v == null ? '' : v);
+    return /[",\n]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s;
+  };
+  return '\uFEFF' + rows.map(r => r.map(esc).join(',')).join('\r\n');
 }
 
 /* ================= 交互 ================= */
@@ -1601,6 +1934,94 @@ document.addEventListener('click', ev => {
   if (act === 'prev') return setDate(addDays(cur.date, -1));
   if (act === 'next') return setDate(addDays(cur.date, 1));
   if (act === 'tab') return setTab(b.dataset.tab);
+
+  if (act === 'setGoal') {
+    const curVal = num(S.profile.goalWeight, 0);
+    const v = prompt('目标体重（kg），填 0 清除目标', curVal ? String(curVal) : '');
+    if (v === null) return;
+    const g = num(v, 0);
+    S.profile.goalWeight = (g > 20 && g < 400) ? g : 0;
+    save(); render();
+    return toast(S.profile.goalWeight ? '目标 ' + S.profile.goalWeight + ' kg' : '已清除目标');
+  }
+
+  if (act === 'copyPrevEx') {
+    const prev = addDays(cur.date, -1);
+    const pe = S.log[prev];
+    const src = pe && pe.exercises ? Object.keys(pe.exercises) : [];
+    if (!src.length) return toast('昨天没有运动记录');
+    const e = entry(cur.date, true);
+    let n = 0;
+    for (const id of src) {
+      if (S.exercises.some(x => x.id === id)) { e.exercises[id] = pe.exercises[id]; n++; }
+    }
+    if (!n) return toast('昨天的运动已不在清单里');
+    save(); render();
+    return toast(`已复制昨天 ${n} 项运动`);
+  }
+
+  if (act === 'copyPrevFood') {
+    const prev = addDays(cur.date, -1);
+    const pe = S.log[prev];
+    const src = pe && pe.foods ? Object.keys(pe.foods) : [];
+    if (!src.length) return toast('昨天没有饮食记录');
+    const e = entry(cur.date, true);
+    // 只复制清单里还存在的食物，避免指向已删除的项
+    let n = 0;
+    for (const id of src) {
+      if (S.foods.some(f => f.id === id)) { e.foods[id] = pe.foods[id]; n++; }
+    }
+    if (!n) return toast('昨天的食物已不在清单里');
+    save(); render();
+    return toast(`已复制昨天 ${n} 项`);
+  }
+
+  if (act === 'convSaveHist') {
+    const c = S.conv || {};
+    const r = calcKj(c.kj, c.base, c.weight, 1);
+    if (!(r.kj > 0) || !(r.w > 0)) return toast('先填千焦和净含量');
+    const nm = prompt('给这个包装起个名字', '');
+    if (nm === null) return;
+    S.convHistory = Array.isArray(S.convHistory) ? S.convHistory : [];
+    S.convHistory.push({ name: (nm || '').trim() || '未命名', kj: c.kj, base: c.base, weight: c.weight, ts: Date.now() });
+    if (S.convHistory.length > 30) S.convHistory = S.convHistory.slice(-30);
+    save(); render();
+    return toast('已存入常用记录');
+  }
+  if (act === 'convUseHist') {
+    const i = num(b.dataset.i);
+    const h = (S.convHistory || [])[i];
+    if (!h) return;
+    S.conv = { kj: h.kj, base: h.base, weight: h.weight, servings: 1 };
+    save(); render();
+    return toast('已填入「' + (h.name || '') + '」');
+  }
+  if (act === 'convDelHist') {
+    if (ev && typeof ev.stopPropagation === 'function') ev.stopPropagation();
+    const i = num(b.dataset.i);
+    if (!confirm('删除这条换算记录？')) return;
+    S.convHistory.splice(i, 1);
+    save(); render();
+    return;
+  }
+
+  if (act === 'convAddFood') {
+    const c = S.conv || {};
+    const r = calcKj(c.kj, c.base, c.weight, c.servings || 1);
+    if (!(r.w > 0) || !(r.kj > 0)) return toast('先填千焦和净含量');
+    const name = prompt('食物名称（出现在饮食清单里）', '新食物');
+    if (name === null) return;           // 取消
+    const nm = (name || '').trim() || '新食物';
+    S.foods.push({
+      id: uid(),
+      name: nm + '（' + r1(r.w) + 'g）',
+      unit: '1包',
+      kcal: Math.round(r.onePkg * 10) / 10,
+      p: 0, c: 0, f: 0
+    });
+    save();
+    return toast('已加到食物清单，去「饮食」页勾选');
+  }
 
   if (act === 'setRange') {
     S.trendRange = num(b.dataset.r, 14);
@@ -1800,12 +2221,34 @@ document.addEventListener('click', ev => {
     return toast(`导入 ${list.length} 条`);
   }
 
+  if (act === 'exportCSV') {
+    const csv = buildMonthCSV(cur.date);
+    const name = `热量AI-${cur.date.slice(0,7)}.csv`;
+    if (window.Native && typeof window.Native.saveText === 'function') {
+      try { window.Native.saveText(name, csv, 'text/csv'); return; } catch (e) {}
+    }
+    // 浏览器回退
+    try {
+      const blob = new Blob([csv], { type: 'text/csv;charset=utf-8' });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = name;
+      document.body.appendChild(a); a.click(); document.body.removeChild(a);
+      setTimeout(() => URL.revokeObjectURL(a.href), 2000);
+      toast('已导出本月 CSV');
+    } catch (e) { toast('导出失败'); }
+    return;
+  }
+
   if (act === 'exportJSON') {
-    const json = JSON.stringify(S, null, 2);
+    // 导出的备份不包含 API Key，避免把 Key 发给别人或传到网盘
+    const copy = JSON.parse(JSON.stringify(S));
+    if (copy.ai) delete copy.ai.apiKey;
+    const json = JSON.stringify(copy, null, 2);
     // 优先走原生桥接（WebView 里 blob 下载默认不可用）
-    if (window.AndroidBridge && typeof window.AndroidBridge.saveBackup === 'function') {
+    if (window.Native && typeof window.Native.saveBackup === 'function') {
       try {
-        window.AndroidBridge.saveBackup(json);
+        window.Native.saveBackup(json);
         return;
       } catch (e) { /* 落到下面的浏览器方案 */ }
     }
@@ -1814,7 +2257,7 @@ document.addEventListener('click', ev => {
       const blob = new Blob([json], { type: 'application/json' });
       const a = document.createElement('a');
       a.href = URL.createObjectURL(blob);
-      a.download = `热量账本备份-${todayStr()}.json`;
+      a.download = `热量AI备份-${todayStr()}.json`;
       document.body.appendChild(a);
       a.click();
       document.body.removeChild(a);
@@ -1876,11 +2319,12 @@ document.addEventListener('change', ev => {
     const v = el.value;
 
     if (kind === 'sex') { S.profile.sex = v; save(); return render(); }
-    if (kind === 'age') { S.profile.age = num(v, 30); save(); return render(); }
-    if (kind === 'height') { S.profile.height = num(v, 170); save(); return render(); }
-    if (kind === 'weight0') { S.profile.weight = num(v, 70); save(); return render(); }
-    if (kind === 'activity') { S.profile.activity = num(v, 1.35); save(); return render(); }
-    if (kind === 'target') { S.profile.target = num(v, 500); save(); return render(); }
+    // 身体数据做范围校验，避免 999 岁 / 9kg 这种把基础代谢算歪
+    if (kind === 'age') { S.profile.age = Math.max(1, Math.min(120, num(v, 30))); save(); return render(); }
+    if (kind === 'height') { S.profile.height = Math.max(50, Math.min(260, num(v, 170))); save(); return render(); }
+    if (kind === 'weight0') { S.profile.weight = Math.max(20, Math.min(400, num(v, 70))); save(); return render(); }
+    if (kind === 'activity') { S.profile.activity = Math.max(1.0, Math.min(2.5, num(v, 1.35))); save(); return render(); }
+    if (kind === 'target') { S.profile.target = Math.max(0, Math.min(3000, num(v, 500))); save(); return render(); }
     if (kind === 'tef') { S.profile.tef = Math.max(0, Math.min(40, num(v, 25))); save(); return render(); }
     if (kind === 'proteinMode') { S.profile.proteinMode = v; save(); return render(); }
     if (kind === 'weighTime0') { S.profile.weighTime = v; save(); return; }
@@ -1930,7 +2374,29 @@ document.addEventListener('change', ev => {
 /* 日期选择器 */
 document.addEventListener('input', ev => {
   if (ev.target.id === 'datepick' && ev.target.value) setDate(ev.target.value);
+
+  // 换算页：边输边算（不重绘整页，避免打断输入）
+  const cid = ev.target.id;
+  if (cid === 'convKj' || cid === 'convBase' || cid === 'convWeight' || cid === 'convServings') {
+    S.conv = S.conv || { kj: '', base: 100, weight: '', servings: 1 };
+    if (cid === 'convKj') S.conv.kj = ev.target.value;
+    if (cid === 'convBase') S.conv.base = ev.target.value;
+    if (cid === 'convWeight') S.conv.weight = ev.target.value;
+    if (cid === 'convServings') S.conv.servings = ev.target.value;
+    save();
+    convLiveUpdate();
+  }
 });
+
+/* 只更新结果区域，不重建输入框（保焦点、保光标） */
+function convLiveUpdate() {
+  const c = S.conv || {};
+  const r = calcKj(c.kj, c.base, c.weight, c.servings || 1);
+  const host = document.querySelector('.conv-result');
+  if (!host) return;
+  const has = num(c.kj) > 0 && num(c.weight) > 0;
+  host.innerHTML = has ? convResultHTML(r) : '<div class="empty">填上面几个数就出结果</div>';
+}
 
 /* 备份校验：把外部 JSON 规范成可信结构，坏数据不能静默进入 */
 function normalizeBackup(raw) {
@@ -2046,22 +2512,6 @@ function aiCompress(file, maxSide, quality) {
 }
 
 document.addEventListener('change', ev => {
-  if (ev.target.id === 'fileIn' && cur.tab === 'ai') {
-    const files = Array.from(ev.target.files || []);
-    ev.target.value = '';
-    if (!files.length) return;
-    (async () => {
-      for (const f of files.slice(0, 3)) {
-        try {
-          const d = await aiCompress(f);
-          aiAttached.push(d);
-        } catch (e) { toast('图片处理失败'); }
-      }
-      aiRenderPreview();
-      toast('已添加 ' + aiAttached.length + ' 张');
-    })();
-    return;
-  }
   if (ev.target.id !== 'fileIn') return;
   const f = ev.target.files && ev.target.files[0];
   if (!f) return;
@@ -2085,7 +2535,12 @@ document.addEventListener('change', ev => {
       '导入会覆盖当前全部数据，确定？'
     ].join('\n');
     if (!confirm(msg)) { input.value = ''; return; }
+    // 备份只管记录数据；AI 配置、换算页输入、趋势范围保留当前的，别被清掉
+    const keepAi = S.ai, keepConv = S.conv, keepRange = S.trendRange;
     S = data;
+    if (keepAi) S.ai = keepAi;
+    if (keepConv) S.conv = keepConv;
+    if (keepRange) S.trendRange = keepRange;
     save();
     cur.date = todayStr();
     input.value = '';
@@ -2101,8 +2556,8 @@ window.__nativeToast = function (msg) { try { toast(msg); } catch (e) {} };
 /* 供原生侧主动取数据（下载监听兜底用） */
 window.__exportPayload = function () {
   const json = JSON.stringify(S, null, 2);
-  if (window.AndroidBridge && typeof window.AndroidBridge.saveBackup === 'function') {
-    window.AndroidBridge.saveBackup(json);
+  if (window.Native && typeof window.Native.saveBackup === 'function') {
+    window.Native.saveBackup(json);
   }
   return json;
 };

@@ -76,12 +76,12 @@ jobs:
         with:
           tag_name: latest-apk
           target_commitish: ${{ github.sha }}
-          name: 热量 AI v1.4 · 最新安装包
+          name: 热量 AI v1.9 · 最新安装包
           body: |
-            v1.4 由 GitHub Actions 自动构建，支持 Android 7.0 及以上。
+            v1.9 由 GitHub Actions 自动构建，支持 Android 7.0 及以上。
 
-            本次新增 AI 服务商快速预设、官方/反代地址切换、DeepSeek 默认模型，
-            以及 Key、余额和额度错误的明确提示。
+            本次新增千焦换算、目标体重预测、复制昨天记录、月度 CSV 导出，
+            并修复备份导入导出、AI 上下文、思考参数兼容与本地存储稳定性问题。
 
             下载后允许当前浏览器或文件管理器安装未知来源应用即可侧载。
             未配置正式签名时使用 CI 签名，适合直接安装与测试。
