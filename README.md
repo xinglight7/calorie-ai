@@ -8,7 +8,7 @@
 
 记录完全离线可用；AI 助手可选，支持用户自己配置 OpenAI 兼容接口。
 
-![Version](https://img.shields.io/badge/VERSION-1.9-E879A5?style=flat-square)
+![Version](https://img.shields.io/badge/VERSION-2.4-E879A5?style=flat-square)
 
 <a href="https://github.com/xinglight7/calorie-ai/releases/download/latest-apk/calorie-ai.apk">
   <img src="https://img.shields.io/badge/%E7%AB%8B%E5%8D%B3%E4%B8%8B%E8%BD%BD-Android_APK-E879A5?style=for-the-badge&amp;logo=android&amp;logoColor=09120D" alt="立即下载 Android APK" height="46" />
@@ -21,17 +21,17 @@
 
 </div>
 
-## v1.9 更新
+## v2.4 更新
 
-- 新增“换算”页面：把包装标签上的千焦按基准克数换算为整包/多包热量，支持保存常用换算记录、把结果加入食物清单。
-- 新增目标体重与达成时间预测：依据最近实际体重变化速度估算还需多少天，并提示趋势是否走反。
-- 饮食和运动页支持一键复制昨天的记录，减少每天重复勾选。
-- 设置页支持导出当前月份 CSV，并直接保存到 Android“下载”目录。
-- 备份导入导出改为原生文件桥接：可正确选择 JSON，备份保存到“下载”，导出时自动移除 API Key。
-- AI 助手修复上下文可靠性：真实数据同时写入 user 消息，过滤无效历史、避免重复提问；接口不兼容思考参数时自动用简化参数重试。
-- 优化本地存储：自动限制对话条数并在持久化时移除大体积图片，避免 localStorage 被图片撑满。
-- 增加身体数据范围校验、换算历史、复制昨天记录等保护性细节，并压缩底部导航适配第 7 个页面。
-- 应用版本更新为 `versionCode 10 / versionName 1.9`。
+- 重做整套界面设计：石墨黑 + 青瓷绿配色、更大的核心数字、更清晰的卡片层级、输入框、按钮和提示样式。
+- 底部导航重组为五个主入口：今天、记录、趋势、助手、更多；饮食/运动、缺口/体重、设置/换算/CSV 通过分段控件切换。
+- 新增“今天”总览主页：圆形缺口进度、蛋白质进度、最近 7 天打卡、净摄入/总消耗/体重，以及快速记录入口。
+- 新增独立 CSV 页面：可查看当月有记录的天数、表格列说明和导出前几行预览。
+- 设置页的食物与运动清单改成可折叠项，避免长清单难以浏览；身体数据改用更紧凑的表单网格。
+- 修复批量导入覆盖清单时可能留下历史悬空引用的问题，覆盖前会提示受影响天数；追加导入保持原行为。
+- 修复 AI 重复发送、历史截断后可能以 assistant 开头、`seriesOf` 日期参数、切换官方/反代后旧模型残留等问题；`max_tokens` 会随思考档位调整。
+- 加强目标体重、换算基准和备份数据校验；清空 AI 对话时同时清除待发送图片。
+- 应用版本更新为 `versionCode 15 / versionName 2.4`。
 
 ## 下载与安装
 

@@ -3,189 +3,426 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#0e1210">
+<meta name="theme-color" content="#0B0D0C">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<title>热量账本</title>
-<link rel="manifest" href="manifest.webmanifest">
-<link rel="apple-touch-icon" href="icon.svg">
+<title>热量 AI</title>
 <style>
+/* ============================================================
+   热量 AI · 设计系统
+   深色低刺激 · 大字号核心数字 · 卡片分层 · 留白充足
+   ============================================================ */
 :root{
-  --bg:#0e1210; --card:#151b18; --card2:#1c2420; --line:#29332d;
-  --tx:#e8efea; --dim:#8b9d94; --acc:#4ade80; --warn:#fbbf24; --bad:#f87171;
+  /* 墨石 · 青瓷 —— 中性石墨黑 + 单一低饱和青瓷绿只做焦点 */
+  --bg:#0A0C0B;
+  --bg2:#141817;
+  --card:#141817;
+  --card2:#1E2321;
+  --surface-3:#282E2B;
+  --line:#2A302D;
+  --line2:#45504A;
+  --hairline:rgba(255,255,255,.055);
+  --tx:#E6EAE7;
+  --dim:#939D97;
+  --dim2:#8E9892;
+  --acc:#5FB08C;
+  --acc-dim:#1B2D25;
+  --acc-line:rgba(95,176,140,.45);
+  --on-acc:#07130D;
+  --warn:#D9B36A;
+  --bad:#E07A7A;
+  --bad-soft:#2A1B1B;
+  --bad-line:#4A2C2C;
+  --blue:#939D97;
+  --radius:16px;
+  --radius-sm:12px;
+  --r-ctl:10px;
+  --focus:0 0 0 3px rgba(95,176,140,.18);
+  --shadow-float:0 8px 24px rgba(0,0,0,.45);
 }
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html{-webkit-text-size-adjust:100%}
 html,body{margin:0;padding:0}
 body{
   background:var(--bg);color:var(--tx);
-  font:15px/1.55 -apple-system,"PingFang SC","Noto Sans CJK SC",system-ui,sans-serif;
-  padding-bottom:calc(78px + env(safe-area-inset-bottom));
+  font:15px/1.6 -apple-system,"PingFang SC","Noto Sans CJK SC",system-ui,sans-serif;
+  padding-bottom:calc(84px + env(safe-area-inset-bottom));
+  letter-spacing:.1px;
+  -webkit-font-smoothing:antialiased;
 }
-button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
-input,select,textarea{font:inherit;color:var(--tx);background:var(--card2);border:1px solid var(--line);border-radius:8px;padding:7px 9px;width:100%}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;padding:0}
+input,select,textarea{
+  font:inherit;color:var(--tx);background:var(--card2);
+  border:1px solid var(--line);border-radius:10px;padding:9px 11px;width:100%;
+  transition:border-color .15s,background .15s;
+}
 input[type=date]{color-scheme:dark}
-input:focus,select:focus,textarea:focus{outline:1px solid var(--acc);border-color:var(--acc)}
+input:focus,select:focus,textarea:focus{
+  outline:none;border-color:var(--acc);background:var(--surface-3);
+  box-shadow:var(--focus);
+}
+::placeholder{color:var(--dim2)}
 
-/* header */
-header{position:sticky;top:0;z-index:20;background:rgba(14,18,16,.96);border-bottom:1px solid var(--line);padding:8px 12px;padding-top:calc(8px + env(safe-area-inset-top))}
-.datenav{display:flex;align-items:center;gap:8px}
-.datenav .icon{width:38px;height:38px;font-size:22px;line-height:1;border-radius:10px;background:var(--card2);color:var(--dim);flex:0 0 auto}
+/* ---------- 顶栏 ---------- */
+header{
+  position:sticky;top:0;z-index:20;
+  background:rgba(11,13,12,.96);
+  border-bottom:1px solid var(--line);
+  padding:10px 14px;padding-top:calc(10px + env(safe-area-inset-top));
+}
+.datenav{display:flex;align-items:center;gap:10px;max-width:560px;margin:0 auto}
+.datenav .icon{
+  width:36px;height:36px;font-size:20px;line-height:1;
+  border-radius:12px;background:var(--card);color:var(--dim);flex:0 0 auto;
+  border:1px solid var(--line);
+  display:flex;align-items:center;justify-content:center;
+}
+.datenav .icon:active{background:var(--card2);color:var(--tx)}
 .dwrap{flex:1;min-width:0;text-align:center}
-.dwrap .dlabel{font-size:12px;color:var(--dim);margin-top:2px}
-#datepick{text-align:center;padding:6px 8px;background:transparent;border:0;font-size:16px;font-weight:600;color:var(--tx)}
+.dwrap .dlabel{font-size:11.5px;color:var(--dim2);margin-top:1px;letter-spacing:.3px}
+#datepick{
+  text-align:center;padding:4px 6px;background:transparent;border:0;
+  font-size:17px;font-weight:500;color:var(--tx);letter-spacing:.2px;
+}
 
-main{padding:12px;display:flex;flex-direction:column;gap:12px}
-.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:13px}
-.card h3{margin:0 0 10px;font-size:13px;font-weight:600;color:var(--dim);letter-spacing:.4px;display:flex;justify-content:space-between;align-items:center}
-.card h3 .hint{font-weight:400;font-size:11px}
+/* ---------- 主容器 ---------- */
+main{
+  padding:14px 14px 18px;display:flex;flex-direction:column;gap:13px;
+  max-width:600px;margin:0 auto;
+}
 
-/* summary */
-.sumtop{display:flex;justify-content:space-between;align-items:flex-end;gap:12px;margin-bottom:12px}
-.k{font-size:12px;color:var(--dim)}
-.v{font-size:30px;font-weight:700;line-height:1.1;letter-spacing:-.5px}
-.v .u{font-size:13px;font-weight:500;color:var(--dim);margin-left:3px}
+/* ---------- 卡片 ---------- */
+.card{
+  background:var(--card);
+  border:1px solid var(--line);
+  border-radius:var(--radius);
+  padding:16px;
+}
+.card h3{
+  margin:0 0 13px;font-size:13px;font-weight:600;color:var(--tx);
+  letter-spacing:.6px;text-transform:none;
+  display:flex;justify-content:space-between;align-items:center;gap:8px;
+}
+.card h3 .hint{font-weight:400;font-size:11px;color:var(--dim2);display:inline-flex;gap:6px;align-items:center}
+
+/* ---------- 数字 ---------- */
+.k{font-size:12px;color:var(--dim);letter-spacing:.2px}
+.v{font-size:34px;font-weight:700;line-height:1.05;letter-spacing:-1px;font-variant-numeric:tabular-nums}
+.v .u{font-size:13px;font-weight:500;color:var(--dim);margin-left:4px;letter-spacing:0}
 .acc{color:var(--acc)} .warn{color:var(--warn)} .bad{color:var(--bad)} .dim{color:var(--dim)}
-.goal{text-align:right;flex:0 0 auto;min-width:96px}
-.bar{height:6px;border-radius:3px;background:var(--card2);margin-top:6px;overflow:hidden}
-.bar i{display:block;height:100%;background:var(--acc);border-radius:3px;transition:width .25s}
-.grid4{display:grid;grid-template-columns:1fr 1fr;gap:8px 10px;border-top:1px solid var(--line);padding-top:11px}
-.grid4>div{display:flex;justify-content:space-between;font-size:13px}
-.grid4 span{color:var(--dim)}
-.grid4 b{font-weight:600}
-.fine{margin-top:10px;font-size:11px;line-height:1.6;color:#6f8178}
 
-/* rows */
-.row{display:flex;align-items:center;gap:10px;padding:9px 0;border-bottom:1px solid rgba(41,51,45,.6)}
+/* ---------- 摘要卡 ---------- */
+.sumtop{display:flex;justify-content:space-between;align-items:flex-end;gap:12px;margin-bottom:14px}
+.goal{text-align:right;flex:0 0 auto;min-width:104px}
+.bar{height:5px;border-radius:3px;background:var(--card2);margin-top:7px;overflow:hidden}
+.bar i{display:block;height:100%;background:var(--acc);border-radius:3px;transition:width .3s ease}
+.grid4{display:grid;grid-template-columns:1fr 1fr;gap:10px 14px;border-top:1px solid var(--hairline);padding-top:13px}
+.grid4>div{display:flex;justify-content:space-between;align-items:baseline;font-size:13px}
+.grid4 span{color:var(--dim);font-size:12.5px}
+.grid4 b{font-weight:500;font-variant-numeric:tabular-nums}
+.fine{margin-top:11px;font-size:11.5px;line-height:1.7;color:var(--dim2)}
+
+/* ---------- 列表行 ---------- */
+.row{
+  display:flex;align-items:center;gap:11px;padding:11px 0;
+  border-bottom:1px solid var(--hairline);
+}
 .row:last-child{border-bottom:0}
-.row .chk{width:26px;height:26px;flex:0 0 auto;border-radius:8px;border:1.5px solid var(--line);color:#0e1210;font-weight:700;font-size:15px;display:flex;align-items:center;justify-content:center;background:var(--card2)}
+.row .chk{
+  width:27px;height:27px;flex:0 0 auto;border-radius:10px;
+  border:1.5px solid var(--line2);color:var(--on-acc);font-weight:700;font-size:14px;
+  display:flex;align-items:center;justify-content:center;background:var(--card2);
+  transition:all .15s;
+}
 .row.on .chk{background:var(--acc);border-color:var(--acc)}
 .row .info{flex:1;min-width:0}
-.row .nm{font-size:14.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.row .sub{font-size:11px;color:var(--dim);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.row.on .nm{color:var(--acc)}
-.cnt{display:flex;align-items:center;gap:2px;flex:0 0 auto}
-.cnt button{width:28px;height:28px;border-radius:8px;background:var(--card2);color:var(--dim);font-size:16px}
-.cnt span{min-width:22px;text-align:center;font-size:14px;font-weight:600}
+.row .nm{font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.row.on .nm{color:var(--acc);font-weight:500}
+.row .sub{font-size:11.5px;color:var(--dim2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:1px}
+.cnt{display:flex;align-items:center;gap:1px;flex:0 0 auto}
+.cnt button{
+  width:34px;height:34px;border-radius:10px;background:var(--card2);color:var(--dim);
+  font-size:17px;display:flex;align-items:center;justify-content:center;
+}
+.cnt button:active{background:var(--acc-dim);color:var(--acc)}
+.cnt span{min-width:24px;text-align:center;font-size:14.5px;font-weight:500;font-variant-numeric:tabular-nums}
 .minw{flex:0 0 auto;display:flex;align-items:center;gap:5px}
-.minw input{width:56px;text-align:center;padding:5px 4px}
-.minw .u2{font-size:11px;color:var(--dim)}
-.row .kcal{flex:0 0 auto;font-size:12px;color:var(--dim);min-width:52px;text-align:right}
+.minw input{width:54px;text-align:center;padding:6px 4px;font-size:13.5px}
+.minw .u2{font-size:11px;color:var(--dim2)}
+.row .kcal{flex:0 0 auto;font-size:12.5px;color:var(--dim);min-width:56px;text-align:right;font-variant-numeric:tabular-nums}
+.row .kcal.acc,.kcal.acc{color:var(--acc)}
+.row .kcal.bad,.kcal.bad{color:var(--bad)}
+.row .kcal.warn,.kcal.warn{color:var(--warn)}
 
-.empty{color:var(--dim);font-size:13px;text-align:center;padding:18px 0}
+.empty{color:var(--dim2);font-size:13px;text-align:center;padding:22px 0;line-height:1.7}
 
-/* calendar */
-.calhead{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px}
-.calhead b{font-size:14px}
-.calhead button{width:30px;height:30px;border-radius:8px;background:var(--card2);color:var(--dim);font-size:16px}
-.cal{display:grid;grid-template-columns:repeat(7,1fr);gap:3px}
-.cal .wd{font-size:10px;color:var(--dim);text-align:center;padding-bottom:2px}
-.cal .cell{aspect-ratio:1;border-radius:8px;background:var(--card2);display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:10px;color:var(--dim);gap:0;overflow:hidden}
+/* ---------- 日历 ---------- */
+.calhead{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px}
+.calhead b{font-size:14.5px;font-weight:500}
+.calhead button{width:32px;height:32px;border-radius:10px;background:var(--card2);color:var(--dim);font-size:16px}
+.cal{display:grid;grid-template-columns:repeat(7,1fr);gap:4px}
+.cal .wd{font-size:10px;color:var(--dim2);text-align:center;padding-bottom:3px}
+.cal .cell{
+  aspect-ratio:1;border-radius:10px;background:var(--card2);
+  display:flex;flex-direction:column;align-items:center;justify-content:center;
+  font-size:10px;color:var(--dim);overflow:hidden;
+}
 .cal .cell.pad{background:transparent}
-.cal .cell .dn{font-size:10px;color:#5f7168}
-.cal .cell .wt{font-size:11px;font-weight:600;color:var(--acc);line-height:1.2}
-.cal .cell.has{background:#1a2b21}
-.cal .cell.today{outline:1.5px solid var(--acc)}
-.cal .cell.sel{background:#22402e}
+.cal .cell .dn{font-size:10px;color:var(--dim2)}
+.cal .cell .wt{font-size:11px;font-weight:500;color:var(--acc);line-height:1.2;font-variant-numeric:tabular-nums}
+.cal .cell.has{background:var(--acc-dim)}
+.cal .cell.today{outline:1px dashed var(--acc-line);outline-offset:-1px}
+.cal .cell.sel{background:var(--acc-dim);outline:1.5px solid var(--acc);outline-offset:-1.5px}
 
-.stat{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin-top:12px}
-.stat>div{background:var(--card2);border-radius:10px;padding:8px;text-align:center}
-.stat .sk{font-size:10px;color:var(--dim)}
-.stat .sv{font-size:16px;font-weight:600;margin-top:1px}
-.spark{width:100%;height:56px;display:block;margin-top:10px}
+/* ---------- 统计小卡 ---------- */
+.stat{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:12px}
+.stat>div{background:var(--card2);border-radius:12px;padding:10px 6px;text-align:center}
+.stat .sk{font-size:10.5px;color:var(--dim2);letter-spacing:.2px}
+.stat .sv{font-size:17px;font-weight:700;margin-top:2px;font-variant-numeric:tabular-nums}
+.spark{width:100%;height:60px;display:block;margin-top:12px}
 
-/* settings */
-.field{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:7px 0}
-.field label{font-size:13.5px;flex:1}
-.field .ctl{flex:0 0 130px}
-.field .ctl input,.field .ctl select{text-align:right;padding:6px 8px}
-.two{display:grid;grid-template-columns:1fr 1fr;gap:0 12px}
-.editrow{border:1px solid var(--line);border-radius:10px;padding:9px;margin-bottom:8px;background:var(--card2)}
-.editrow .l1{display:flex;gap:6px;align-items:center}
-.editrow .l1 input{flex:1;background:var(--card);border-color:var(--line)}
-.editrow .l1 .del{width:32px;height:32px;flex:0 0 auto;border-radius:8px;background:#2a1c1c;color:var(--bad);font-size:15px}
-.editrow .l2{display:grid;grid-template-columns:1fr 1fr 1fr 1fr;gap:6px;margin-top:6px}
-.editrow .l2 label{font-size:10px;color:var(--dim);display:block;margin-bottom:2px}
-.editrow .l2 input{background:var(--card);padding:5px 6px;text-align:center}
-.editrow .l2.g3{grid-template-columns:1fr 1fr 1fr}
-textarea{min-height:78px;resize:vertical;font-size:13px;font-family:ui-monospace,monospace}
-.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;padding:9px 14px;border-radius:10px;background:var(--card2);border:1px solid var(--line);font-size:13.5px;font-weight:500}
-.btn.pri{background:var(--acc);color:#0b1510;border-color:var(--acc);font-weight:700}
-.btn.sm{padding:6px 10px;font-size:12.5px}
-.btnrow{display:flex;gap:8px;margin-top:8px;flex-wrap:wrap}
-.note{font-size:11.5px;color:#6f8178;line-height:1.65;margin-top:8px}
+/* ---------- 设置表单 ---------- */
+.field{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:9px 0}
+.field label{font-size:13.5px;flex:1;min-width:0;line-height:1.35;overflow-wrap:anywhere}
+.field .ctl{flex:0 1 132px;min-width:86px}
+.field .ctl input,.field .ctl select{text-align:right;padding:7px 10px;font-size:13.5px;min-width:0}
+/* 两列网格已不再用于表单，保留给可能存在的小布局 */
+textarea{min-height:78px;resize:vertical;font-size:13px;font-family:ui-monospace,SFMono-Regular,Menlo,monospace;line-height:1.6}
 
-/* tabs */
-.tabs{position:fixed;left:0;right:0;bottom:0;z-index:30;display:flex;background:rgba(16,21,18,.97);border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom)}
-.tabs button{flex:1;padding:9px 0 7px;font-size:9.5px;color:var(--dim);display:flex;flex-direction:column;align-items:center;gap:3px}
-.tabs button .ic{font-size:15px;line-height:1}
-.tabs button.on{color:var(--acc)}
+/* ---------- 按钮 ---------- */
+.btn{
+  display:inline-flex;align-items:center;justify-content:center;gap:6px;
+  padding:10px 15px;border-radius:12px;background:var(--card2);
+  border:1px solid var(--line);font-size:13.5px;font-weight:500;
+  transition:background .15s,border-color .15s,transform .1s;
+}
+.btn:active{background:var(--surface-3)}
+.btn.pri{background:var(--acc);color:var(--on-acc);border-color:var(--acc);font-weight:700}
+.btn.sm{padding:7px 11px;font-size:12.5px}
+.btnrow{display:flex;gap:8px;margin-top:10px;flex-wrap:wrap}
+.note{font-size:11.5px;color:var(--dim2);line-height:1.7;margin-top:9px}
 
-.toast{position:fixed;left:50%;bottom:calc(96px + env(safe-area-inset-bottom));transform:translate(-50%,12px);background:#22302a;border:1px solid var(--line);color:var(--tx);padding:9px 16px;border-radius:20px;font-size:13px;opacity:0;pointer-events:none;transition:.22s;z-index:99;max-width:88vw;text-align:center}
+/* ---------- 底部导航 ---------- */
+.tabs{
+  position:fixed;left:0;right:0;bottom:0;z-index:30;display:flex;
+  background:rgba(11,13,12,.98);
+  border-top:1px solid var(--line);
+  padding-bottom:env(safe-area-inset-bottom);
+}
+.tabs button{
+  flex:1;padding:9px 0 8px;font-size:10.5px;color:var(--dim2);
+  display:flex;flex-direction:column;align-items:center;gap:3px;
+  transition:color .15s;letter-spacing:.1px;
+}
+.tabs button .ic{font-size:18px;line-height:1;opacity:.8}
+.tabs button.on{color:var(--acc);font-weight:500}
+.tabs button.on .ic{filter:none;opacity:1}
+
+/* ---------- 提示 ---------- */
+.toast{
+  position:fixed;left:50%;bottom:calc(100px + env(safe-area-inset-bottom));
+  transform:translate(-50%,12px);background:var(--surface-3);
+  border:1px solid var(--line2);color:var(--tx);
+  padding:10px 18px;border-radius:999px;font-size:13px;
+  opacity:0;pointer-events:none;transition:.22s;z-index:99;max-width:88vw;text-align:center;
+  box-shadow:var(--shadow-float);
+}
 .toast.show{opacity:1;transform:translate(-50%,0)}
+
 @media (min-width:560px){
-  main{max-width:560px;margin:0 auto}
   .grid4{grid-template-columns:repeat(4,1fr)}
 }
 
-/* ---- AI 助手 ---- */
+/* ---------- AI 助手 ---------- */
 .ai-ctx .ctxgrid{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
-.ai-ctx .ctxgrid>div{background:var(--card2);border-radius:9px;padding:7px 4px;text-align:center}
-.ai-ctx .ctxgrid span{display:block;font-size:10px;color:var(--dim)}
-.ai-ctx .ctxgrid b{font-size:14px;font-weight:600}
-.ai-list{display:flex;flex-direction:column;gap:9px;margin-bottom:10px}
-.ai-msg{max-width:92%;padding:9px 12px;border-radius:13px;font-size:14px;line-height:1.62;
-  white-space:pre-wrap;word-break:break-word}
-.ai-msg.user{align-self:flex-end;background:#22402e;border-bottom-right-radius:4px}
+.ai-ctx .ctxgrid>div{background:var(--card2);border-radius:10px;padding:9px 4px;text-align:center}
+.ai-ctx .ctxgrid span{display:block;font-size:10px;color:var(--dim2)}
+.ai-ctx .ctxgrid b{font-size:14.5px;font-weight:500;font-variant-numeric:tabular-nums}
+.ai-list{display:flex;flex-direction:column;gap:10px;margin-bottom:11px}
+.ai-msg{
+  max-width:92%;padding:11px 13px;border-radius:12px;font-size:14.5px;line-height:1.65;
+  white-space:pre-wrap;word-break:break-word;
+}
+.ai-msg.user{align-self:flex-end;background:var(--acc-dim);border-bottom-right-radius:4px;color:var(--tx)}
 .ai-msg.bot{align-self:flex-start;background:var(--card2);border-bottom-left-radius:4px}
-.ai-msg.err{align-self:flex-start;background:#2a1a1a;color:#fca5a5;border:1px solid #4a2626;font-size:12.5px}
-.ai-msg .ai-img img{max-width:100%;border-radius:7px;display:block;margin-bottom:6px}
-.ai-msg .think{margin-bottom:7px;font-size:12px;color:#7d9187;border-left:2px solid var(--line);padding-left:8px}
+.ai-msg.err{align-self:flex-start;background:var(--bad-soft);color:var(--bad);border:1px solid var(--bad-line);font-size:12.5px}
+.ai-msg .ai-img img{max-width:100%;border-radius:10px;display:block;margin-bottom:7px}
+.ai-msg .think{margin-bottom:8px;font-size:12px;color:var(--dim2);border-left:2px solid var(--line2);padding-left:9px}
 .ai-msg .think summary{cursor:pointer;color:var(--dim);font-size:11.5px}
 .ai-msg .think div{margin-top:5px;line-height:1.6;white-space:pre-wrap}
 .ai-bar{display:flex;gap:7px;align-items:flex-end}
-.ai-bar textarea{flex:1;min-height:42px;max-height:110px;padding:10px 12px;border-radius:12px;font-size:14px}
-.ai-bar .attr{width:42px;height:42px;flex:0 0 auto;border-radius:12px;background:var(--card2);
-  border:1px solid var(--line);color:var(--dim);font-size:17px}
-.ai-bar .send{width:46px;height:42px;flex:0 0 auto;border-radius:12px;background:var(--acc);
-  color:#0b1510;font-size:17px;font-weight:700}
-.think-grid{display:grid;grid-template-columns:repeat(5,1fr);gap:5px}
-.think-btn{background:var(--card2);border:1px solid var(--line);border-radius:10px;
-  padding:8px 3px;display:flex;flex-direction:column;gap:2px;align-items:center}
-.think-btn b{font-size:12.5px;font-weight:600}
-.think-btn span{font-size:9px;color:var(--dim);line-height:1.25;text-align:center}
-.think-btn.on{background:#22402e;border-color:var(--acc)}
+.ai-bar textarea{flex:1;min-height:44px;max-height:120px;padding:11px 13px;border-radius:12px;font-size:14.5px}
+.ai-bar .attr{width:44px;height:44px;flex:0 0 auto;border-radius:12px;background:var(--card2);
+  border:1px solid var(--line);color:var(--dim);font-size:18px;
+  display:flex;align-items:center;justify-content:center}
+.ai-bar .send{width:46px;height:44px;flex:0 0 auto;border-radius:12px;background:var(--acc);
+  color:var(--on-acc);font-size:18px;font-weight:700;display:flex;align-items:center;justify-content:center}
+.think-grid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:5px}
+.think-btn{
+  background:var(--card2);border:1px solid var(--line);border-radius:12px;
+  padding:9px 3px;display:flex;flex-direction:column;gap:3px;align-items:center;
+  transition:all .15s;
+}
+.think-btn b{font-size:12.5px;font-weight:500}
+.think-btn span{font-size:9px;color:var(--dim2);line-height:1.25;text-align:center}
+.think-btn.on{background:var(--acc-dim);border-color:var(--acc-line)}
 .think-btn.on b{color:var(--acc)}
-.vtag{font-size:10px;padding:1px 6px;border-radius:9px;background:#1e2e3a;color:#60a5fa;margin-left:5px}
-.preview{display:flex;gap:7px;flex-wrap:wrap;margin-top:8px}
-.preview .thumb{position:relative;width:54px;height:54px;border-radius:8px;overflow:hidden;border:1px solid var(--line)}
+.preview{display:flex;gap:8px;flex-wrap:wrap;margin-top:9px}
+.preview .thumb{position:relative;width:56px;height:56px;border-radius:10px;overflow:hidden;border:1px solid var(--line)}
 .preview .thumb img{width:100%;height:100%;object-fit:cover}
-.preview .thumb .x{position:absolute;top:0;right:0;width:18px;height:18px;border-radius:50%;
-  background:rgba(0,0,0,.75);color:#fff;font-size:11px;line-height:18px;text-align:center}
+.preview .thumb .x{position:absolute;top:0;right:0;width:19px;height:19px;border-radius:50%;
+  background:rgba(0,0,0,.75);color:#fff;font-size:11px;line-height:19px;text-align:center}
 .typing{color:var(--dim);font-size:13px}
-.spin{display:inline-block;width:12px;height:12px;border:2px solid #3a4a42;
+.spin{display:inline-block;width:12px;height:12px;border:2px solid var(--line2);
   border-top-color:var(--acc);border-radius:50%;animation:sp .7s linear infinite;vertical-align:-2px}
 @keyframes sp{to{transform:rotate(360deg)}}
 
 .preset-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
-.preset{background:var(--card2);border:1px solid var(--line);border-radius:10px;
-  padding:10px 4px;font-size:12.5px;font-weight:500;color:var(--tx)}
-.preset.on{background:#22402e;border-color:var(--acc);color:var(--acc);font-weight:600}
+.preset{
+  background:var(--card2);border:1px solid var(--line);border-radius:12px;
+  padding:11px 4px;font-size:12.5px;font-weight:500;color:var(--tx);transition:all .15s;
+}
+.preset.on{background:var(--acc-dim);border-color:var(--acc-line);color:var(--acc);font-weight:500}
 .preset:active{border-color:var(--acc)}
 
-/* ---- 千焦换算 ---- */
-.conv-result{margin-top:12px;border-top:1px solid var(--line);padding-top:12px}
-.conv-main{display:flex;justify-content:space-between;align-items:flex-end;margin-bottom:10px}
+/* ---------- 千焦换算 ---------- */
+.conv-result{margin-top:13px;border-top:1px solid var(--hairline);padding-top:13px}
+.conv-main{display:flex;justify-content:space-between;align-items:flex-end;margin-bottom:11px}
 .conv-main .k{font-size:12px;color:var(--dim)}
-.conv-main .v{font-size:30px;font-weight:700;line-height:1.1;letter-spacing:-.5px}
-.conv-main .v .u{font-size:13px;font-weight:500;color:var(--dim);margin-left:3px}
+.conv-main .v{font-size:34px;font-weight:700;line-height:1.05;letter-spacing:-1px}
+.conv-main .v .u{font-size:13px;font-weight:500;color:var(--dim);margin-left:4px}
 .conv-result .grid4{border-top:0;padding-top:0}
 
-/* ---- 目标体重 ---- */
-.goalbox{margin-top:12px;border-top:1px solid var(--line);padding-top:11px}
+/* ---------- 目标体重 ---------- */
+.goalbox{margin-top:13px;border-top:1px solid var(--line);padding-top:12px}
 .goalhead{display:flex;align-items:center;gap:8px}
 .goalhead span{font-size:12px;color:var(--dim);flex:1}
-.goalhead b{font-size:15px;color:var(--acc)}
+.goalhead b{font-size:15px;color:var(--acc);font-variant-numeric:tabular-nums}
 .goalhead .btn{margin-left:4px}
+
+/* ---------- 首页 ---------- */
+.today-hero{display:flex;flex-direction:column;gap:4px}
+.today-ring{display:flex;align-items:center;gap:16px}
+.ringwrap{flex:0 0 auto;width:120px;height:120px;position:relative}
+.ringwrap svg{width:100%;height:100%;display:block;transform:rotate(-90deg)}
+.ringcenter{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center}
+.ringcenter .rv{font-size:26px;font-weight:700;line-height:1;letter-spacing:-.5px;font-variant-numeric:tabular-nums}
+.ringcenter .rk{font-size:10.5px;color:var(--dim2);margin-top:2px}
+.today-stats{flex:1;display:flex;flex-direction:column;gap:8px;min-width:0}
+.tsrow{display:flex;justify-content:space-between;align-items:baseline;font-size:13px}
+.tsrow span{color:var(--dim)}
+.tsrow b{font-weight:500;font-variant-numeric:tabular-nums}
+.hbars{display:flex;flex-direction:column;gap:9px;margin-top:3px}
+.hbar{display:flex;flex-direction:column;gap:4px}
+.hbar .hl{display:flex;justify-content:space-between;font-size:12px;color:var(--dim)}
+.hbar .hl b{color:var(--tx);font-weight:500}
+.hbar .hb{height:6px;border-radius:3px;background:var(--card2);overflow:hidden}
+.hbar .hb i{display:block;height:100%;border-radius:3px;transition:width .3s}
+.quickgrid{display:grid;grid-template-columns:1fr 1fr;gap:9px}
+.quickbtn{
+  background:var(--card2);border:1px solid var(--line);border-radius:12px;
+  padding:13px 12px;display:flex;align-items:center;gap:10px;text-align:left;
+  transition:all .15s;
+}
+.quickbtn:active{background:var(--surface-3);border-color:var(--line2)}
+.quickbtn .qi{font-size:20px;flex:0 0 auto;width:28px;text-align:center}
+.quickbtn .qtext{display:flex;flex-direction:column;min-width:0}
+.quickbtn .qt{font-size:13.5px;font-weight:500;font-style:normal;display:block;
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.quickbtn .qs{font-size:10.5px;color:var(--dim2);margin-top:2px;font-style:normal;display:block}
+.dayline{display:flex;gap:4px;margin-top:10px}
+.dayline .dl{flex:1;height:28px;border-radius:10px;background:var(--card2);
+  display:flex;align-items:center;justify-content:center;font-size:9.5px;color:var(--dim2)}
+.dayline .dl.ok{background:var(--acc-dim);color:var(--acc)}
+.dayline .dl.today{outline:1px solid var(--acc);outline-offset:-1px;color:var(--tx)}
+
+/* ---- 分段控件 ---- */
+.segbar{display:flex;gap:5px;background:var(--card);border:1px solid var(--line);
+  border-radius:12px;padding:4px;margin-bottom:1px}
+.seg{flex:1;padding:8px 4px;border-radius:10px;font-size:12.5px;color:var(--dim);
+  font-weight:500;transition:all .15s;text-align:center}
+.seg.on{background:var(--acc-dim);color:var(--acc);font-weight:500;
+  box-shadow:0 1px 3px rgba(0,0,0,.25)}
+/* ---- CSV 预览 ---- */
+.csvprev{background:var(--card2);border-radius:10px;padding:10px;overflow-x:auto}
+.csvrow{font:11px/1.7 ui-monospace,SFMono-Regular,Menlo,monospace;color:var(--dim);
+  white-space:nowrap;border-bottom:1px solid rgba(36,48,41,.6);padding:2px 0}
+.csvrow:last-child{border-bottom:0}
+.csvrow.head{color:var(--acc);font-weight:500}
+
+/* ---- AI 快捷问题 / 模型下拉 ---- */
+.chips{display:flex;gap:7px;flex-wrap:wrap;margin-top:10px}
+.chip{
+  padding:7px 13px;border-radius:999px;background:var(--card2);
+  border:1px solid var(--line);font-size:12.5px;color:var(--dim);
+  transition:all .15s;
+}
+.chip:active{border-color:var(--acc);color:var(--acc);background:var(--acc-dim)}
+.modelrow{display:flex;gap:8px;align-items:center}
+.modelrow select{flex:1;min-width:0}
+.modelrow .btn{flex:0 0 auto}
+
+/* ---- 设置：身体数据网格（label 在上、输入在下） ---- */
+.cellgrid{display:grid;grid-template-columns:repeat(2,1fr);gap:8px}
+.scell{background:var(--card2);border-radius:12px;padding:9px 10px;
+  display:flex;flex-direction:column;gap:4px;min-width:0}
+.scell label{font-size:10.5px;color:var(--dim2);letter-spacing:.2px;
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.scell input,.scell select{
+  background:transparent;border:0;padding:0;border-radius:0;
+  font-size:15px;font-weight:500;color:var(--tx);width:100%;text-align:left;
+  letter-spacing:.1px;min-height:32px;
+}
+.scell input:focus,.scell select:focus{outline:none;box-shadow:none}
+/* 聚焦时给整个格子一个可见反馈（因为输入框本身无边框） */
+.scell:focus-within{background:var(--surface-3);box-shadow:0 0 0 1.5px var(--acc-line) inset}
+.scell select{padding-right:2px}
+.scell.wide{grid-column:1 / -1;flex-direction:row;align-items:center;justify-content:space-between;gap:10px}
+.scell.wide label{flex:0 0 auto}
+.scell.wide select{flex:1;max-width:62%;text-align:right;font-size:13.5px;font-weight:500}
+@media (min-width:520px){ .cellgrid{grid-template-columns:repeat(4,1fr)} }
+
+/* ---- 食物/运动列表：摘要行可折叠 ---- */
+.flist{display:flex;flex-direction:column;gap:7px}
+.fitem{border:1px solid var(--line);border-radius:12px;background:var(--card2);
+  padding:11px 12px;display:flex;align-items:center;gap:10px;transition:border-color .15s}
+.fitem:active{border-color:var(--line2)}
+.fitem .fi-main{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
+.fitem .fi-name{font-size:15px;font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.fitem .fi-sub{font-size:11px;color:var(--dim2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.fitem .fi-chev{flex:0 0 auto;color:var(--dim2);font-size:18px;line-height:1;transition:transform .15s;transform:rotate(0deg)}
+.fitem .fi-chev.down{transform:rotate(90deg);color:var(--acc)}
+.fitem.open{flex-direction:column;align-items:stretch;gap:0;border-color:var(--line2);background:var(--surface-3)}
+.fitem .fi-head{display:flex;align-items:center;gap:10px;padding-bottom:9px}
+.fitem .fi-head .fi-name{flex:1;font-size:14.5px;font-weight:500}
+.fitem .fi-edit{display:flex;flex-direction:column;gap:9px;padding-top:2px;border-top:1px solid var(--hairline)}
+.fitem .fi-full{display:flex;flex-direction:column;gap:4px}
+.fitem .fi-grid4{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
+.fitem .fi-grid2{display:grid;grid-template-columns:1fr 1fr;gap:6px;align-items:end}
+.fitem label{font-size:10px;color:var(--dim2);display:block;margin-bottom:3px}
+.fitem input{min-width:0;background:var(--card2);border:1px solid var(--line);border-radius:10px;
+  padding:8px 9px;font-size:13.5px;text-align:center;width:100%}
+.fitem input:focus{border-color:var(--acc);background:var(--surface-3)}
+.fitem .fi-delwrap{display:flex;justify-content:flex-end;padding-bottom:1px}
+.fitem .fi-delrow{display:flex;justify-content:flex-end;padding-top:2px}
+.btn.danger{background:var(--bad-soft);border-color:var(--bad-line);color:var(--bad);font-weight:500}
+.btn.danger:active{background:var(--bad-soft)}
+
+/* ---- 全宽堆叠字段（长文本，如 URL / Key） ---- */
+.stackfield{display:flex;flex-direction:column;gap:5px;padding:8px 0}
+.stackfield label{font-size:12.5px;color:var(--dim);font-weight:500}
+.stackfield input{font-size:13.5px;padding:10px 12px}
+@media (max-width:420px){.think-btn span{display:none}}
+
+@media (max-width:420px){
+  .ai-ctx .ctxgrid{grid-template-columns:repeat(2,1fr)}
+  .conv-result .grid4 span{font-size:11.5px}
+  .conv-result .grid4 b{font-size:12.5px}
+}
+@media (max-width:360px){
+  .quickgrid{grid-template-columns:1fr}
+  .quickbtn .qt{font-size:13.5px}
+}
 </style>
 </head>
 <body>
@@ -204,13 +441,11 @@ textarea{min-height:78px;resize:vertical;font-size:13px;font-family:ui-monospace
 <main id="main"></main>
 
 <nav class="tabs">
-  <button data-act="tab" data-tab="food"><span class="ic">🍽</span>饮食</button>
-  <button data-act="tab" data-tab="ex"><span class="ic">🏃</span>运动</button>
-  <button data-act="tab" data-tab="trend"><span class="ic">📉</span>趋势</button>
-  <button data-act="tab" data-tab="wt"><span class="ic">⚖️</span>体重</button>
-  <button data-act="tab" data-tab="ai"><span class="ic">💬</span>助手</button>
-  <button data-act="tab" data-tab="conv"><span class="ic">🧮</span>换算</button>
-  <button data-act="tab" data-tab="set"><span class="ic">⚙️</span>设置</button>
+  <button data-act="tab" data-tab="home"><span class="ic">◎</span>今天</button>
+  <button data-act="tab" data-tab="log"><span class="ic">＋</span>记录</button>
+  <button data-act="tab" data-tab="trend"><span class="ic">↗</span>趋势</button>
+  <button data-act="tab" data-tab="ai"><span class="ic">✦</span>助手</button>
+  <button data-act="tab" data-tab="more"><span class="ic">⋯</span>更多</button>
 </nav>
 
 <div class="toast" id="toast"></div>
@@ -278,7 +513,11 @@ function load() {
   S.foods = Array.isArray(S.foods) ? S.foods : DEFAULTS().foods;
   S.exercises = Array.isArray(S.exercises) ? S.exercises : DEFAULTS().exercises;
   S.log = S.log && typeof S.log === 'object' ? S.log : {};
+  if (typeof S.onboarded !== 'boolean') {
+    S.onboarded = Object.keys(S.log).length > 0 || (Array.isArray(S.foods) && S.foods.length > 0);
+  }
   S.conv = (S.conv && typeof S.conv === 'object') ? S.conv : { kj: '', base: 100, weight: '', servings: 1 };
+  if (!S.ui || typeof S.ui !== 'object') S.ui = { openFood: null, openEx: null };
   if (S.conv.base === undefined || S.conv.base === null) S.conv.base = 100;
   if (!Array.isArray(S.convHistory)) S.convHistory = [];
 }
@@ -424,7 +663,7 @@ function calc(date) {
 }
 
 /* ================= 视图状态 ================= */
-let cur = { date: todayStr(), tab: 'food' };
+let cur = { date: todayStr(), tab: 'home', logSeg: 'food', trendSeg: 'deficit', moreSeg: 'set' };
 let calView = null; // {y,m}
 
 function syncCalView() {
@@ -445,8 +684,11 @@ function render(keepScroll = true) {
 
   // 趋势页看的是区间，顶部日期导航对它没有意义，隐藏并给出说明
   const nav = document.querySelector('.datenav');
-  const hideNav = cur.tab === 'trend' || cur.tab === 'conv';
-  if (nav && nav.style) nav.style.visibility = hideNav ? 'hidden' : 'visible';
+  // 只有「缺口趋势」这一层不需要日期导航；体重页(同样在 trend 下)需要切日期。
+  // 换算是工具页，也不需要日期导航。
+  const hideNav = (cur.tab === 'trend' && cur.trendSeg !== 'wt')
+    || (cur.tab === 'more' && cur.moreSeg === 'conv');
+  if (nav && nav.style) nav.style.display = hideNav ? 'none' : '';
   if (!hideNav) $('#dlabel').textContent = `周${wd} · ${rel}`;
 
   document.querySelectorAll('.tabs button').forEach(b => {
@@ -464,19 +706,29 @@ function render(keepScroll = true) {
   const focusKey = active && active.dataset ? active.dataset.edit : null;
   const focusId = active && active.dataset ? active.dataset.id : null;
 
-  if (cur.tab === 'food') m.innerHTML = summaryHTML() + proteinCardHTML(cur.date) + foodHTML() + proteinDetailHTML(cur.date);
-  else if (cur.tab === 'ex') m.innerHTML = summaryHTML() + exHTML();
-  else if (cur.tab === 'trend') m.innerHTML = trendHTML();
-  else if (cur.tab === 'wt') m.innerHTML = weightHTML();
-  else if (cur.tab === 'ai') m.innerHTML = aiTabHTML(cur.date);
-  else if (cur.tab === 'conv') m.innerHTML = convHTML();
-  else m.innerHTML = settingsHTML();
+  if (cur.tab === 'home') m.innerHTML = homeHTML();
+  else if (cur.tab === 'log') {
+    m.innerHTML = segBar('log', cur.logSeg, [['food', '饮食'], ['ex', '运动']]) +
+      (cur.logSeg === 'ex' ? exHTML() : proteinCardHTML(cur.date) + foodHTML() + proteinDetailHTML(cur.date));
+  }
+  else if (cur.tab === 'trend') {
+    m.innerHTML = segBar('trend', cur.trendSeg, [['deficit', '缺口'], ['wt', '体重']]) +
+      (cur.trendSeg === 'wt' ? weightHTML() : trendHTML());
+  }
+  else if (cur.tab === 'ai') { m.innerHTML = aiTabHTML(cur.date); aiRenderPreview(); }
+  else if (cur.tab === 'more') {
+    m.innerHTML = segBar('more', cur.moreSeg, [['set', '设置'], ['conv', '换算'], ['csv', 'CSV']]) +
+      (cur.moreSeg === 'conv' ? convHTML() : cur.moreSeg === 'csv' ? csvHTML() : settingsHTML());
+  }
+  else m.innerHTML = homeHTML();
 
   // 恢复滚动位置（内容变短时浏览器会自动收敛，不会卡在空白处）
   if (keepY > 0) window.scrollTo(0, keepY);
 
   // 恢复焦点，避免改完一项要重新点输入框
-  if (focusKey) {
+  // 只在同页重渲染时恢复：切标签/分段时 keepScroll=false，
+  // 焦点不能带到新页面的同名输入框上（否则会莫名弹出键盘）。
+  if (focusKey && keepScroll) {
     const sel = focusId
       ? `[data-edit="${focusKey}"][data-id="${focusId}"]`
       : `[data-edit="${focusKey}"]`;
@@ -487,6 +739,172 @@ function render(keepScroll = true) {
   }
 }
 
+
+/* ================================================================
+   今天（主页）
+   ----------------------------------------------------------------
+   回答一个问题：我现在吃得怎么样？
+   核心环 = 缺口进度；下面 = 净摄入 / 蛋白质 / 体重
+   ================================================================ */
+
+
+/* ================= 分段切换控件 ================= */
+function segBar(tab, activeSeg, segs) {
+  return `
+  <div class="segbar">
+    ${segs.map(([k, label]) => `
+      <button class="seg ${k === activeSeg ? 'on' : ''}"
+        data-act="tab" data-tab="${tab}" data-seg="${k}">${label}</button>`).join('')}
+  </div>`;
+}
+
+/* ================= CSV 页面 ================= */
+function csvHTML() {
+  const ym = (cur.date || todayStr()).slice(0, 7);
+  const csv = buildMonthCSV(cur.date);
+  const lines = csv.split('\r\n').filter(Boolean);
+  const recRows = Math.max(0, lines.length - 1);
+
+  return `
+  <section class="card">
+    <h3>导出这个月的记录 <span class="hint">${ym}</span></h3>
+    <div class="note" style="margin-top:0">
+      导出 ${ym} 的每日数据成 CSV，可以放进 Excel、WPS、Numbers 里查看或画图。
+      只有「有记录」的日子会出现在表里。要换月份就改上面的日期。
+    </div>
+    <div class="stat" style="margin-top:12px">
+      <div><div class="sk">${ym} 有记录</div><div class="sv">${recRows} 天</div></div>
+      <div><div class="sk">列数</div><div class="sv">7</div></div>
+      <div><div class="sk">编码</div><div class="sv" style="font-size:13px">UTF-8 BOM</div></div>
+    </div>
+    <div class="btnrow">
+      <button class="btn pri" data-act="exportCSV">导出 ${ym}.csv</button>
+    </div>
+    <div class="note">
+      列：日期、净摄入、总消耗、缺口、运动消耗、体重、已吃食物。
+    </div>
+  </section>
+
+  ${recRows ? `<section class="card">
+    <h3>前几行预览</h3>
+    <div class="csvprev">${lines.slice(0, 6).map((l, i) =>
+      `<div class="csvrow ${i === 0 ? 'head' : ''}">${esc(l)}</div>`).join('')}</div>
+    ${lines.length > 6 ? `<div class="note">… 共 ${lines.length} 行</div>` : ''}
+  </section>` : ''}`;
+}
+
+function homeHTML() {
+  const d = cur.date;
+  const t = calc(d);
+  const ps = proteinStatus(d);
+  const target = Math.max(1, num(S.profile.target, 500));
+
+  // 缺口环：0 → 目标，超过就满。
+  // 未记录的一天：deficit 会等于整天的 TDEE（因为摄入=0），这会显示成「满环达标」——
+  // 但用户其实还没开始记。所以无记录时环空着、数字显示「—」，避免误读。
+  const recorded = dayRecorded(d);
+  const surplus = recorded && t.deficit < 0;
+  const pct = !recorded ? 0 : (surplus ? 1 : Math.max(0, Math.min(1, t.deficit / target)));
+  const R = 50, C = 2 * Math.PI * R;
+  const dash = (pct * C).toFixed(1);
+  // SVG 描边用 style 而不是 presentation attribute：Android WebView 对 attribute 里的
+  // var() 支持不保证，style 里的 var() 一定生效。
+  const ringColor = !recorded ? 'transparent'
+    : surplus ? 'var(--bad)'
+    : (t.deficit >= target * 0.9 ? 'var(--acc)' : 'var(--warn)');
+  const ringShown = !recorded ? '—'
+    : (surplus ? '+' : '') + r0(Math.abs(t.deficit));
+  const ringLabel = !recorded ? '还没记录'
+    : surplus ? '盈余 kcal' : '缺口 kcal';
+  const ringCls = !recorded ? 'dim' : (surplus ? 'bad' : 'acc');
+
+  const proteinPct = ps.mid > 0 ? Math.min(100, (ps.got / ps.mid) * 100) : 0;
+  const eaten = (S.log[d] && S.log[d].foods) ? Object.keys(S.log[d].foods).length : 0;
+  const doneEx = (S.log[d] && S.log[d].exercises) ? Object.keys(S.log[d].exercises).length : 0;
+
+  // 最近 7 天打卡（有记录的日子）
+  const days = [];
+  for (let i = 6; i >= 0; i--) {
+    const ds = addDays(d, -i);
+    days.push({ ds, rec: dayRecorded(ds), today: ds === todayStr(),
+                wd: '日一二三四五六'[parseYmd(ds).getDay()] });
+  }
+
+  return `
+  <section class="card">
+    <div class="today-hero">
+      <div class="today-ring">
+        <div class="ringwrap">
+          <svg viewBox="0 0 120 120">
+            <circle cx="60" cy="60" r="${R}" fill="none" style="stroke:var(--card2)" stroke-width="11"/>
+            <circle cx="60" cy="60" r="${R}" fill="none" style="stroke:${ringColor}" stroke-width="11"
+              stroke-linecap="round"
+              stroke-dasharray="${dash} ${C.toFixed(1)}"/>
+          </svg>
+          <div class="ringcenter">
+            <div class="rv ${ringCls}">${ringShown}</div>
+            <div class="rk">${ringLabel}</div>
+          </div>
+        </div>
+        <div class="today-stats">
+          <div class="tsrow"><span>目标缺口</span><b>${r0(target)} kcal</b></div>
+          <div class="tsrow"><span>净摄入</span><b>${r0(t.net)} kcal</b></div>
+          <div class="tsrow"><span>总消耗</span><b>${r0(t.burn)} kcal</b></div>
+          <div class="tsrow"><span>已记录</span><b>${eaten ? eaten + ' 种食物' : '还没吃'}</b></div>
+        </div>
+      </div>
+
+      <div class="hbars" style="margin-top:14px">
+        <div class="hbar">
+          <div class="hl"><span>蛋白质</span><span><b>${r1(ps.got)}</b> / ${ps.mid} g</span></div>
+          <div class="hb"><i style="width:${proteinPct}%;background:${ps.reached ? 'var(--acc)' : 'var(--warn)'}"></i></div>
+        </div>
+      </div>
+
+      <div class="dayline">
+        ${days.map(x => `<div class="dl ${x.rec ? 'ok' : ''} ${x.today ? 'today' : ''}">${x.wd}</div>`).join('')}
+      </div>
+      <div class="note" style="margin-top:6px;text-align:center">最近 7 天 · 绿色 = 有记录</div>
+    </div>
+  </section>
+
+  <section class="card">
+    <h3>快速记录</h3>
+    <div class="quickgrid">
+      <button class="quickbtn" data-act="tab" data-tab="log" data-seg="food">
+        <span class="qi">◐</span>
+        <span class="qtext"><b class="qt">今天吃了什么</b><em class="qs">${eaten ? eaten + ' 种已记' : '还没记录'}</em></span>
+      </button>
+      <button class="quickbtn" data-act="tab" data-tab="log" data-seg="ex">
+        <span class="qi">↗</span>
+        <span class="qtext"><b class="qt">今天动了没</b><em class="qs">${doneEx ? doneEx + ' 项已记' : '还没运动'}</em></span>
+      </button>
+      <button class="quickbtn" data-act="tab" data-tab="trend" data-seg="wt">
+        <span class="qi">⌖</span>
+        <span class="qtext"><b class="qt">称体重</b><em class="qs">${t.w ? r1(t.w) + ' kg' : '—'}</em></span>
+      </button>
+      <button class="quickbtn" data-act="tab" data-tab="ai">
+        <span class="qi">✳</span>
+        <span class="qtext"><b class="qt">问问助手</b><em class="qs">${aiReady() ? '基于今天数据' : '未配置'}</em></span>
+      </button>
+    </div>
+  </section>
+
+  <section class="card">
+    <h3>今日明细</h3>
+    <div class="grid4" style="border-top:0;padding-top:0">
+      <div><span>基础代谢</span><b>${r0(t.bmr)}</b></div>
+      <div><span>日常消耗</span><b>${r0(t.tdee)}</b></div>
+      <div><span>运动消耗</span><b class="acc">+${r0(t.ex)}</b></div>
+      <div><span>蛋白热效应</span><b>${r0(t.tefKcal)}</b></div>
+    </div>
+    <div class="fine">
+      毛摄入 ${r0(t.gross)} − 蛋白热效应 ${r0(t.tefKcal)} = 净摄入 ${r0(t.net)}<br>
+      蛋白 ${r1(t.P)}g · 碳水 ${r1(t.C)}g · 脂肪 ${r1(t.F)}g ｜ 体重基准 ${r1(t.w)}kg
+    </div>
+  </section>`;
+}
+
 function onboardHTML() {
   const p = S.profile;
   return `
@@ -495,26 +913,40 @@ function onboardHTML() {
     <div class="note" style="margin-top:0;margin-bottom:10px">
       这些用来算基础代谢。填完点底部按钮开始用。以后随时能在「设置」里改。
     </div>
-    <div class="field"><label>性别</label><div class="ctl">
-      <select data-edit="sex">
-        <option value="male" ${p.sex === 'male' ? 'selected' : ''}>男</option>
-        <option value="female" ${p.sex === 'female' ? 'selected' : ''}>女</option>
-      </select></div></div>
-    <div class="two">
-      <div class="field"><label>年龄</label><div class="ctl"><input type="number" inputmode="numeric" value="${p.age}" data-edit="age"></div></div>
-      <div class="field"><label>身高 cm</label><div class="ctl"><input type="number" inputmode="decimal" value="${p.height}" data-edit="height"></div></div>
+    <div class="cellgrid">
+      <div class="scell">
+        <label>性别</label>
+        <select data-edit="sex">
+          <option value="male" ${p.sex === 'male' ? 'selected' : ''}>男</option>
+          <option value="female" ${p.sex === 'female' ? 'selected' : ''}>女</option>
+        </select>
+      </div>
+      <div class="scell">
+        <label>年龄</label>
+        <input type="number" inputmode="numeric" value="${p.age}" data-edit="age">
+      </div>
+      <div class="scell">
+        <label>身高 cm</label>
+        <input type="number" inputmode="decimal" value="${p.height}" data-edit="height">
+      </div>
+      <div class="scell">
+        <label>当前体重 kg</label>
+        <input type="number" inputmode="decimal" step="0.1" value="${p.weight}" data-edit="weight0">
+      </div>
+      <div class="scell">
+        <label>每日目标缺口</label>
+        <input type="number" inputmode="numeric" step="50" value="${p.target}" data-edit="target">
+      </div>
+      <div class="scell">
+        <label>日常活动量</label>
+        <select data-edit="activity">
+          <option value="1.2"  ${p.activity == 1.2 ? 'selected' : ''}>1.20 久坐少动</option>
+          <option value="1.35" ${p.activity == 1.35 ? 'selected' : ''}>1.35 日常走动</option>
+          <option value="1.5"  ${p.activity == 1.5 ? 'selected' : ''}>1.50 站立工作</option>
+          <option value="1.65" ${p.activity == 1.65 ? 'selected' : ''}>1.65 体力工作</option>
+        </select>
+      </div>
     </div>
-    <div class="two">
-      <div class="field"><label>当前体重 kg</label><div class="ctl"><input type="number" inputmode="decimal" step="0.1" value="${p.weight}" data-edit="weight0"></div></div>
-      <div class="field"><label>每日目标缺口</label><div class="ctl"><input type="number" inputmode="numeric" step="50" value="${p.target}" data-edit="target"></div></div>
-    </div>
-    <div class="field"><label>日常活动量<br><span class="fine">不含刻意运动</span></label><div class="ctl">
-      <select data-edit="activity">
-        <option value="1.2"  ${p.activity == 1.2 ? 'selected' : ''}>1.20 久坐少动</option>
-        <option value="1.35" ${p.activity == 1.35 ? 'selected' : ''}>1.35 日常走动</option>
-        <option value="1.5"  ${p.activity == 1.5 ? 'selected' : ''}>1.50 站立工作</option>
-        <option value="1.65" ${p.activity == 1.65 ? 'selected' : ''}>1.65 体力工作</option>
-      </select></div></div>
     <div class="btnrow" style="margin-top:12px">
       <button class="btn pri" data-act="finishOnboard" style="flex:1">开始使用</button>
     </div>
@@ -524,39 +956,6 @@ function onboardHTML() {
   </section>`;
 }
 
-function summaryHTML() {
-  const t = calc(cur.date);
-  const target = Math.max(1, num(S.profile.target, 500));
-  const pct = Math.max(0, Math.min(100, t.deficit / target * 100));
-  const surplus = t.deficit < 0;
-  const cls = surplus ? 'bad' : (t.deficit >= target - 30 ? 'acc' : 'warn');
-  const shown = surplus ? `+${r0(-t.deficit)}` : r0(t.deficit);
-  return `
-  <section class="card">
-    <div class="sumtop">
-      <div>
-        <div class="k">${surplus ? '今日热量盈余' : '今日热量缺口'}</div>
-        <div class="v ${cls}">${shown}<span class="u">kcal</span></div>
-      </div>
-      <div class="goal">
-        <div class="k">目标 ${r0(target)}</div>
-        <div class="bar"><i style="width:${pct}%;background:${surplus ? 'var(--bad)' : 'var(--acc)'}"></i></div>
-      </div>
-    </div>
-    <div class="grid4">
-      <div><span>基础代谢</span><b>${r0(t.bmr)}</b></div>
-      <div><span>日常消耗</span><b>${r0(t.tdee)}</b></div>
-      <div><span>运动</span><b class="acc">+${r0(t.ex)}</b></div>
-      <div><span>净摄入</span><b>${r0(t.net)}</b></div>
-    </div>
-    <div class="fine">
-      毛摄入 ${r0(t.gross)} − 蛋白热效应 ${r0(t.tefKcal)}（蛋白 ${r1(t.P)}g×4×${num(S.profile.tef)}%）= 净 ${r0(t.net)}<br>
-      蛋白 ${r1(t.P)}g · 碳水 ${r1(t.C)}g · 脂肪 ${r1(t.F)}g ｜ 体重基准 ${r1(t.w)}kg
-    </div>
-  </section>`;
-}
-
-/* 蛋白质进度卡片 */
 function proteinCardHTML(date) {
   const ps = proteinStatus(date);
   const cls = ps.reached ? 'acc' : (ps.low ? 'warn' : '');
@@ -808,17 +1207,17 @@ function deficitBars(list, target) {
     const x0 = i * bw + bw * 0.18;
     const w = bw * 0.64;
     if (!x.rec) {
-      bars += `<rect x="${x0.toFixed(2)}" y="${H - 2}" width="${w.toFixed(2)}" height="2" fill="#3a4742" rx="0.6"/>`;
+      bars += `<rect x="${x0.toFixed(2)}" y="${H - 2}" width="${w.toFixed(2)}" height="2" fill="var(--line2)" rx="0.6"/>`;
       return;
     }
     const h = (Math.abs(x.deficit) / maxAbs) * (H - 6);
     const y = x.deficit >= 0 ? H - 2 - h : H - 2;
-    const color = x.deficit < 0 ? '#f87171' : (x.deficit >= target - 30 ? '#4ade80' : '#fbbf24');
+    const color = x.deficit < 0 ? '#E07A7A' : (x.deficit >= target - 30 ? '#5FB08C' : '#D9B36A');
     bars += `<rect x="${x0.toFixed(2)}" y="${y.toFixed(2)}" width="${w.toFixed(2)}" height="${Math.max(1, h).toFixed(2)}" fill="${color}" rx="0.6"/>`;
   });
   // 目标线
   const ty = H - 2 - (target / maxAbs) * (H - 6);
-  const line = `<line x1="0" y1="${ty.toFixed(2)}" x2="${W}" y2="${ty.toFixed(2)}" stroke="#4ade80" stroke-width="0.5" stroke-dasharray="1.5 1.5" opacity="0.6"/>`;
+  const line = `<line x1="0" y1="${ty.toFixed(2)}" x2="${W}" y2="${ty.toFixed(2)}" stroke="#5FB08C" stroke-width="0.5" stroke-dasharray="1.5 1.5" opacity="0.6"/>`;
   return `<svg class="spark" viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" style="height:78px">
     ${line}${bars}
   </svg>
@@ -954,7 +1353,8 @@ function goalWeightHTML(pts) {
   }
 
   const done = latest && Math.abs(latest - goal) < 0.3;
-  const rightDir = latest && ((goal < latest && ratePerWeek < 0) || (goal > latest && ratePerWeek > 0));
+  const flat = ratePerWeek !== null && Math.abs(ratePerWeek) < 0.05;
+  const rightDir = !flat && latest && ((goal < latest && ratePerWeek < 0) || (goal > latest && ratePerWeek > 0));
 
   return `
   <div class="goalbox">
@@ -967,7 +1367,10 @@ function goalWeightHTML(pts) {
     ${!done && eta != null && rightDir
       ? `<div class="note">按最近 ${pts.length} 次变化速度（约 ${ratePerWeek > 0 ? '+' : ''}${r1(ratePerWeek)} kg/周），预计还需 <b>${eta} 天</b>（约 ${r1(eta / 7)} 周）。</div>`
       : ''}
-    ${!done && pts.length >= 2 && !rightDir
+    ${!done && pts.length >= 2 && flat
+      ? '<div class="note">最近体重基本持平，按现在看不出趋势。</div>'
+      : ''}
+    ${!done && pts.length >= 2 && !flat && !rightDir
       ? `<div class="note" style="color:var(--warn)">最近趋势是往反方向走的（${ratePerWeek > 0 ? '+' : ''}${r1(ratePerWeek)} kg/周），按现在不会到目标。</div>`
       : ''}
     ${!done && pts.length < 2
@@ -987,83 +1390,150 @@ function spark(pts) {
     return `${i ? 'L' : 'M'}${x.toFixed(2)} ${yv.toFixed(2)}`;
   }).join(' ');
   return `<svg class="spark" viewBox="0 0 ${W} ${H}" preserveAspectRatio="none">
-    <path d="${d}" fill="none" stroke="#4ade80" stroke-width="1.4" vector-effect="non-scaling-stroke" stroke-linejoin="round"/>
+    <path d="${d}" fill="none" stroke="#5FB08C" stroke-width="1.4" vector-effect="non-scaling-stroke" stroke-linejoin="round"/>
   </svg>`;
 }
 
 function settingsHTML() {
   const p = S.profile;
-  const foodEdits = S.foods.map(fo => `
-    <div class="editrow">
-      <div class="l1">
-        <input value="${esc(fo.name)}" data-edit="fName" data-id="${fo.id}" placeholder="名称">
-        <button class="del" data-act="delFood" data-id="${fo.id}">✕</button>
-      </div>
-      <div class="l2">
-        <div><label>千卡</label><input type="number" inputmode="decimal" value="${fo.kcal}" data-edit="fKcal" data-id="${fo.id}"></div>
-        <div><label>蛋白g</label><input type="number" inputmode="decimal" value="${fo.p}" data-edit="fP" data-id="${fo.id}"></div>
-        <div><label>碳水g</label><input type="number" inputmode="decimal" value="${fo.c}" data-edit="fC" data-id="${fo.id}"></div>
-        <div><label>脂肪g</label><input type="number" inputmode="decimal" value="${fo.f}" data-edit="fF" data-id="${fo.id}"></div>
-      </div>
-      <div class="l2 g3" style="margin-top:6px">
-        <div style="grid-column:span 1"><label>单位</label><input value="${esc(fo.unit || '份')}" data-edit="fUnit" data-id="${fo.id}"></div>
-      </div>
-    </div>`).join('');
 
-  const exEdits = S.exercises.map(it => `
-    <div class="editrow">
-      <div class="l1">
-        <input value="${esc(it.name)}" data-edit="eName" data-id="${it.id}" placeholder="运动名称">
-        <button class="del" data-act="delEx" data-id="${it.id}">✕</button>
+  /* 食物编辑项：一行摘要 + 点开编辑。
+     11 个食物，每项 5 个输入框 + 单位行太长了，一屏只看到 2 个。 */
+  const foodEdits = S.foods.map(fo => {
+    const open = S.ui && S.ui.openFood === fo.id;
+    const summary = `${r0(fo.kcal)} kcal · 蛋${r1(fo.p)} 碳${r1(fo.c)} 脂${r1(fo.f)} · ${fo.unit || '份'}`;
+    if (!open) {
+      return `
+      <div class="fitem" data-act="openFood" data-id="${fo.id}">
+        <div class="fi-main">
+          <span class="fi-name">${esc(fo.name)}</span>
+          <span class="fi-sub">${summary}</span>
+        </div>
+        <span class="fi-chev">›</span>
+      </div>`;
+    }
+    return `
+    <div class="fitem open">
+      <div class="fi-head" data-act="closeFood" data-id="${fo.id}">
+        <span class="fi-name">${esc(fo.name)}</span>
+        <span class="fi-chev down">›</span>
       </div>
-      <div class="l2" style="grid-template-columns:1fr 1fr">
-        <div><label>MET</label><input type="number" inputmode="decimal" value="${it.met}" data-edit="eMet" data-id="${it.id}"></div>
-        <div><label>默认分钟</label><input type="number" inputmode="numeric" value="${it.min}" data-edit="eMin" data-id="${it.id}"></div>
+      <div class="fi-edit">
+        <div class="fi-full">
+          <label>名称</label>
+          <input value="${esc(fo.name)}" data-edit="fName" data-id="${fo.id}" placeholder="名称">
+        </div>
+        <div class="fi-grid4">
+          <div><label>千卡</label><input type="number" inputmode="decimal" value="${fo.kcal}" data-edit="fKcal" data-id="${fo.id}"></div>
+          <div><label>蛋白 g</label><input type="number" inputmode="decimal" value="${fo.p}" data-edit="fP" data-id="${fo.id}"></div>
+          <div><label>碳水 g</label><input type="number" inputmode="decimal" value="${fo.c}" data-edit="fC" data-id="${fo.id}"></div>
+          <div><label>脂肪 g</label><input type="number" inputmode="decimal" value="${fo.f}" data-edit="fF" data-id="${fo.id}"></div>
+        </div>
+        <div class="fi-grid2">
+          <div><label>单位</label><input value="${esc(fo.unit || '份')}" data-edit="fUnit" data-id="${fo.id}"></div>
+          <div class="fi-delwrap"><button class="btn sm danger" data-act="delFood" data-id="${fo.id}">删除这个食物</button></div>
+        </div>
       </div>
-    </div>`).join('');
+    </div>`;
+  }).join('');
+
+  const exEdits = S.exercises.map(it => {
+    const open = S.ui && S.ui.openEx === it.id;
+    const summary = `MET ${r1(it.met)} · 默认 ${it.min || 30} 分钟`;
+    if (!open) {
+      return `
+      <div class="fitem" data-act="openEx" data-id="${it.id}">
+        <div class="fi-main">
+          <span class="fi-name">${esc(it.name)}</span>
+          <span class="fi-sub">${summary}</span>
+        </div>
+        <span class="fi-chev">›</span>
+      </div>`;
+    }
+    return `
+    <div class="fitem open">
+      <div class="fi-head" data-act="closeEx" data-id="${it.id}">
+        <span class="fi-name">${esc(it.name)}</span>
+        <span class="fi-chev down">›</span>
+      </div>
+      <div class="fi-edit">
+        <div class="fi-full">
+          <label>名称</label>
+          <input value="${esc(it.name)}" data-edit="eName" data-id="${it.id}" placeholder="运动名称">
+        </div>
+        <div class="fi-grid2">
+          <div><label>MET</label><input type="number" inputmode="decimal" value="${it.met}" data-edit="eMet" data-id="${it.id}"></div>
+          <div><label>默认分钟</label><input type="number" inputmode="numeric" value="${it.min}" data-edit="eMin" data-id="${it.id}"></div>
+        </div>
+        <div class="fi-delrow">
+          <button class="btn sm danger" data-act="delEx" data-id="${it.id}">删除这个运动</button>
+        </div>
+      </div>
+    </div>`;
+  }).join('');
 
   return `
   <section class="card">
     <h3>身体数据</h3>
-    <div class="field"><label>性别</label><div class="ctl">
-      <select data-edit="sex">
-        <option value="male" ${p.sex === 'male' ? 'selected' : ''}>男</option>
-        <option value="female" ${p.sex === 'female' ? 'selected' : ''}>女</option>
-      </select></div></div>
-    <div class="two">
-      <div class="field"><label>年龄</label><div class="ctl"><input type="number" inputmode="numeric" value="${p.age}" data-edit="age"></div></div>
-      <div class="field"><label>身高 cm</label><div class="ctl"><input type="number" inputmode="decimal" value="${p.height}" data-edit="height"></div></div>
+    <div class="cellgrid">
+      <div class="scell">
+        <label>性别</label>
+        <select data-edit="sex">
+          <option value="male" ${p.sex === 'male' ? 'selected' : ''}>男</option>
+          <option value="female" ${p.sex === 'female' ? 'selected' : ''}>女</option>
+        </select>
+      </div>
+      <div class="scell">
+        <label>年龄</label>
+        <input type="number" inputmode="numeric" value="${p.age}" data-edit="age">
+      </div>
+      <div class="scell">
+        <label>身高 cm</label>
+        <input type="number" inputmode="decimal" value="${p.height}" data-edit="height">
+      </div>
+      <div class="scell">
+        <label>基准体重 kg</label>
+        <input type="number" inputmode="decimal" value="${p.weight}" data-edit="weight0">
+      </div>
+      <div class="scell">
+        <label>称重提醒</label>
+        <input type="time" value="${p.weighTime || ''}" data-edit="weighTime0">
+      </div>
+      <div class="scell">
+        <label>目标缺口 kcal</label>
+        <input type="number" inputmode="numeric" step="50" value="${p.target}" data-edit="target">
+      </div>
+      <div class="scell">
+        <label>蛋白热效应 %</label>
+        <input type="number" inputmode="numeric" min="0" max="40" value="${p.tef}" data-edit="tef">
+      </div>
+      <div class="scell">
+        <label>蛋白质模式</label>
+        <select data-edit="proteinMode">
+          <option value="cut"      ${(p.proteinMode||'cut') === 'cut' ? 'selected' : ''}>减脂保肌</option>
+          <option value="maintain" ${p.proteinMode === 'maintain' ? 'selected' : ''}>日常维持</option>
+          <option value="bulk"     ${p.proteinMode === 'bulk' ? 'selected' : ''}>增肌</option>
+        </select>
+      </div>
+      <div class="scell wide">
+        <label>日常活动系数</label>
+        <select data-edit="activity">
+          <option value="1.2"  ${p.activity == 1.2 ? 'selected' : ''}>1.20 久坐少动</option>
+          <option value="1.35" ${p.activity == 1.35 ? 'selected' : ''}>1.35 日常走动</option>
+          <option value="1.5"  ${p.activity == 1.5 ? 'selected' : ''}>1.50 站立工作</option>
+          <option value="1.65" ${p.activity == 1.65 ? 'selected' : ''}>1.65 体力工作</option>
+        </select>
+      </div>
     </div>
-    <div class="two">
-      <div class="field"><label>基准体重 kg</label><div class="ctl"><input type="number" inputmode="decimal" value="${p.weight}" data-edit="weight0"></div></div>
-      <div class="field"><label>称重提醒时间</label><div class="ctl"><input type="time" value="${p.weighTime || ''}" data-edit="weighTime0"></div></div>
-    </div>
-    <div class="field"><label>日常活动系数<br><span class="fine">不含刻意运动，运动在上方单独加</span></label><div class="ctl">
-      <select data-edit="activity">
-        <option value="1.2"  ${p.activity == 1.2 ? 'selected' : ''}>1.20 久坐少动</option>
-        <option value="1.35" ${p.activity == 1.35 ? 'selected' : ''}>1.35 日常走动</option>
-        <option value="1.5"  ${p.activity == 1.5 ? 'selected' : ''}>1.50 站立工作</option>
-        <option value="1.65" ${p.activity == 1.65 ? 'selected' : ''}>1.65 体力工作</option>
-      </select></div></div>
-    <div class="two">
-      <div class="field"><label>目标缺口 kcal</label><div class="ctl"><input type="number" inputmode="numeric" step="50" value="${p.target}" data-edit="target"></div></div>
-      <div class="field"><label>蛋白热效应 %</label><div class="ctl"><input type="number" inputmode="numeric" min="0" max="40" value="${p.tef}" data-edit="tef"></div></div>
-    </div>
-    <div class="field"><label>蛋白质目标模式<br><span class="fine">影响每日蛋白目标区间</span></label><div class="ctl">
-      <select data-edit="proteinMode">
-        <option value="cut"      ${(p.proteinMode||'cut') === 'cut' ? 'selected' : ''}>减脂保肌 1.6–2.2</option>
-        <option value="maintain" ${p.proteinMode === 'maintain' ? 'selected' : ''}>日常维持 1.2–1.6</option>
-        <option value="bulk"     ${p.proteinMode === 'bulk' ? 'selected' : ''}>增肌 1.6–2.0</option>
-      </select></div></div>
     <div class="note">
-      基础代谢用 Mifflin-St Jeor 公式，体重取「当天或之前最近一条」的体重记录，所以掉秤后基础代谢会自动下调。<br>
-      蛋白热效应：蛋白质消化吸收本身要消耗约 20–30% 的热量，这里从毛摄入里扣掉，得到净摄入。
+      基础代谢用 Mifflin-St Jeor 公式，体重取「当天或之前最近一条」的记录，掉秤后会自动下调。
+      活动系数不含刻意运动，运动在上方单独记。蛋白热效应按蛋白质消化吸收的消耗从毛摄入里扣。
     </div>
   </section>
 
   <section class="card">
-    <h3>食物清单 <span class="hint">${S.foods.length} 项</span></h3>
-    ${foodEdits || '<div class="empty">还没有食物</div>'}
+    <h3>食物清单 <span class="hint">${S.foods.length} 项 · 点一项展开</span></h3>
+    <div class="flist">${foodEdits || '<div class="empty">还没有食物</div>'}</div>
     <div class="btnrow"><button class="btn sm" data-act="addFood">+ 添加食物</button></div>
     <div class="note">批量导入：每行一条，逗号或制表符分隔，格式
       <code>名称,热量,蛋白,碳水,脂肪,单位</code>（单位可省略）</div>
@@ -1075,25 +1545,24 @@ function settingsHTML() {
   </section>
 
   <section class="card">
-    <h3>运动清单 <span class="hint">${S.exercises.length} 项</span></h3>
-    ${exEdits || '<div class="empty">还没有运动</div>'}
+    <h3>运动清单 <span class="hint">${S.exercises.length} 项 · 点一项展开</span></h3>
+    <div class="flist">${exEdits || '<div class="empty">还没有运动</div>'}</div>
     <div class="btnrow"><button class="btn sm" data-act="addEx">+ 添加运动</button></div>
     <div class="note">MET 是代谢当量：走路≈3.5，快走≈4.3，慢跑≈8.3，跳绳≈12.3。数值越大越费。</div>
   </section>
 
   <section class="card">
     <h3>数据备份</h3>
-    <div class="note" style="margin-top:0">数据只存在这台手机的浏览器里，清理浏览器数据会丢失，建议定期导出。</div>
+    <div class="note" style="margin-top:0">数据只存在这台手机里，清理应用数据会丢失，建议定期导出。</div>
     <div class="btnrow">
       <button class="btn sm" data-act="exportJSON">导出备份</button>
       <button class="btn sm" data-act="importJSON">导入备份</button>
       <button class="btn sm" data-act="exportCSV">导出月度 CSV</button>
     </div>
     <input type="file" id="fileIn" accept="application/json,.json" style="display:none">
-    <div class="note">${storageOK ? '本地存储可用 ✓' : '⚠️ 本地存储不可用，数据不会保存，请每次导出备份'}</div>
+    <div class="note">${storageOK ? '本地存储可用 ✓' : '! 本地存储不可用，数据不会保存，请每次导出备份'}</div>
   </section>`;
 }
-
 
 
 /* ================================================================
@@ -1344,7 +1813,7 @@ function recordContext(date) {
     if (it && m) exs.push(`${it.name} ${m}分钟`);
   }
   // 最近 7 天趋势
-  const ser = seriesOf(7);
+  const ser = seriesOf(7, date);
   const rec = ser.filter(x => x.rec);
   const avgDef = rec.length ? Math.round(rec.reduce((a, b) => a + b.deficit, 0) / rec.length) : 0;
 
@@ -1414,7 +1883,10 @@ function aiBuildMessages(userText, images, date) {
     }
   }
 
-  for (const h of hist.slice(-8)) {
+  let take = hist.slice(-8);
+  // 严格端点要求首条非 system 消息是 user；截取后可能以 assistant 开头
+  while (take.length && take[0].role === 'assistant') take.shift();
+  for (const h of take) {
     if (h.role === 'assistant') {
       msgs.push({ role: 'assistant', content: h.content });
     } else {
@@ -1493,8 +1965,10 @@ async function aiConnect() {
     }
     box.innerHTML = '<div class="note" style="color:var(--bad)">' + esc(e.message || String(e)) + '</div>' + extra +
       `<div class="note" style="margin-top:8px">也可以直接手填模型名：</div>
-       <div class="field" style="padding-top:6px"><label>模型名</label><div class="ctl">
-         <input id="aiManualModel" placeholder="例如 deepseek-chat"></div></div>
+       <div class="stackfield" style="margin-top:8px">
+         <label for="aiManualModel">模型名</label>
+         <input id="aiManualModel" placeholder="例如 deepseek-chat">
+       </div>
        <div class="btnrow"><button class="btn sm" data-act="aiUseManual">用这个模型</button></div>`;
     save();
   }
@@ -1508,7 +1982,10 @@ function aiRenderPreview() {
       <button class="x" data-act="aiRmImg" data-i="${i}">×</button></div>`).join('');
 }
 
+let aiSending = false;
+
 async function aiSend() {
+  if (aiSending) { toast('正在回答，等一下…'); return; }
   const c = aiCfg();
   if (!aiReady()) { toast('先配置 AI'); return; }
   const el = $('#aiInput');
@@ -1525,13 +2002,14 @@ async function aiSend() {
   c.history.push(holder);
   render(); aiScroll();
 
+  aiSending = true;
   const lv = thinkLevel();
   try {
     const body = applyThinking({
       model: c.model,
       messages: aiBuildMessages(text, imgs, cur.date),
       temperature: lv.key === 'off' ? 0.6 : 0.4,
-      max_tokens: lv.key === 'ultra' ? 4096 : 2000,
+      max_tokens: Math.max(2000, (lv.budget || 0) + 1500),
       stream: false
     }, lv);
 
@@ -1598,6 +2076,8 @@ async function aiSend() {
     const idx = c.history.indexOf(holder);
     if (idx >= 0) c.history[idx] = { role: 'assistant', content: '', error: (e && e.message) || String(e), ts: Date.now() };
     save(); render(); aiScroll();
+  } finally {
+    aiSending = false;
   }
 }
 
@@ -1644,7 +2124,7 @@ function calcKj(rawKj, baseG, weightG, servings) {
 function convHTML() {
   const c = S.conv || {};
   const r = calcKj(c.kj, c.base, c.weight, c.servings || 1);
-  const has = num(c.kj) > 0 && num(c.weight) > 0;
+  const has = num(c.kj) > 0 && num(c.weight) > 0 && num(c.base) > 0;
 
   return `
   <section class="card">
@@ -1774,7 +2254,15 @@ function toast(msg) {
   t._h = setTimeout(() => t.classList.remove('show'), 1800);
 }
 
-function setTab(tab) { cur.tab = tab; render(false); window.scrollTo(0, 0); }
+function setTab(tab, seg) {
+  cur.tab = tab;
+  if (seg) {
+    if (tab === 'log') cur.logSeg = seg;
+    else if (tab === 'trend') cur.trendSeg = seg;
+    else if (tab === 'more') cur.moreSeg = seg;
+  }
+  render(false); window.scrollTo(0, 0);
+}
 function setDate(d) { cur.date = d; calView = null; render(); }
 
 
@@ -1843,7 +2331,7 @@ function aiTabHTML(date) {
     ${!c.history.length ? `<div class="chips">${chips.map(q => `<button class="chip" data-act="aiAsk" data-q="${esc(q)}">${esc(q)}</button>`).join('')}</div>` : ''}
     <div class="preview" id="aiPreview"></div>
     <div class="ai-bar">
-      <button class="attr" data-act="aiPick">🖼</button>
+      <button class="attr" data-act="aiPick" aria-label="添加图片">+</button>
       <textarea id="aiInput" placeholder="问点什么…" rows="1"></textarea>
       <button class="send" data-act="aiSend">↑</button>
     </div>
@@ -1898,14 +2386,16 @@ function aiSetupHTML() {
 
   <section class="card">
     <h3>接口配置${hasCfg ? '<span class="hint"><button class="btn sm" data-act="aiBack">返回</button></span>' : ''}</h3>
-    <div class="field"><label>API 地址</label><div class="ctl">
+    <div class="stackfield">
+      <label for="aiUrl">API 地址</label>
       <input id="aiUrl" value="${esc(c.baseUrl)}" placeholder="${esc(cur.url || 'https://…/v1')}"
         autocapitalize="off" autocorrect="off" spellcheck="false">
-    </div></div>
-    <div class="field"><label>API Key</label><div class="ctl">
+    </div>
+    <div class="stackfield">
+      <label for="aiKey">API Key</label>
       <input id="aiKey" type="password" value="${esc(c.apiKey)}" placeholder="${esc(cur.keyHint)}"
         autocapitalize="off" autocorrect="off" spellcheck="false">
-    </div></div>
+    </div>
     <div class="note">填到 <code>/v1</code> 为止。不带 <code>http://</code> 会自动补。</div>
     <div class="btnrow">
       <button class="btn pri" data-act="aiConnect">${c.models.length ? '重新拉取模型' : '连接并拉取模型'}</button>
@@ -1933,14 +2423,17 @@ document.addEventListener('click', ev => {
 
   if (act === 'prev') return setDate(addDays(cur.date, -1));
   if (act === 'next') return setDate(addDays(cur.date, 1));
-  if (act === 'tab') return setTab(b.dataset.tab);
+  if (act === 'tab') return setTab(b.dataset.tab, b.dataset.seg);
 
   if (act === 'setGoal') {
     const curVal = num(S.profile.goalWeight, 0);
     const v = prompt('目标体重（kg），填 0 清除目标', curVal ? String(curVal) : '');
     if (v === null) return;
-    const g = num(v, 0);
-    S.profile.goalWeight = (g > 20 && g < 400) ? g : 0;
+    const g = parseFloat(String(v).trim());
+    if (!Number.isFinite(g)) return toast('请输入数字');
+    if (g === 0) { S.profile.goalWeight = 0; save(); render(); return toast('已清除目标'); }
+    if (g < 20 || g > 400) return toast('体重要在 20–400 kg 之间');
+    S.profile.goalWeight = g;
     save(); render();
     return toast(S.profile.goalWeight ? '目标 ' + S.profile.goalWeight + ' kg' : '已清除目标');
   }
@@ -2027,7 +2520,15 @@ document.addEventListener('click', ev => {
     S.trendRange = num(b.dataset.r, 14);
     save(); return render();
   }
-  if (act === 'pickDay') return setDate(b.dataset.d);
+  if (act === 'pickDay') {
+    const d = b.dataset.d;
+    setDate(d);
+    // 「趋势 → 缺口」页的「去记」按钮：该页按 todayStr() 画区间，只改 cur.date 看不出变化，
+    // 所以跳到「记录 → 饮食」那一天。
+    // 但「趋势 → 体重」页的日历是选日期用的（还有 month 切换），不能跳走。
+    if (cur.tab === 'trend' && cur.trendSeg !== 'wt') setTab('log', 'food');
+    return;
+  }
   if (act === 'calPrev') {
     calView.m--; if (calView.m < 0) { calView.m = 11; calView.y--; }
     return render();
@@ -2093,7 +2594,6 @@ document.addEventListener('click', ev => {
   /* ---- AI ---- */
   if (act === 'aiConnect') { aiConnect(); return; }
   if (act === 'aiSend') { aiSend(); return; }
-  if (act === 'aiSetup') { aiEditMode = true; render(); window.scrollTo(0,0); return; }
   if (act === 'aiPick') {
     const fi = $('#aiFileIn');
     if (fi) fi.click(); else toast('图片选择器未就绪');
@@ -2114,6 +2614,7 @@ document.addEventListener('click', ev => {
     if (!p.url) return toast('这家没有内置官方地址');
     aiCfg().baseUrl = p.url;
     aiCfg().models = [];
+    aiCfg().model = '';
     save();
     // 只改输入框，不整页重绘，避免打断用户正在输入的 Key
     const el = $('#aiUrl'); if (el) el.value = p.url;
@@ -2123,6 +2624,7 @@ document.addEventListener('click', ev => {
     // 清空地址让用户填自己的中转站
     aiCfg().baseUrl = '';
     aiCfg().models = [];
+    aiCfg().model = '';
     save();
     const el = $('#aiUrl');
     if (el) { el.value = ''; if (el.focus) el.focus(); }
@@ -2169,7 +2671,20 @@ document.addEventListener('click', ev => {
   }
   if (act === 'aiClear') {
     if (!confirm('清空 AI 对话记录？')) return;
-    aiCfg().history = []; save(); render(); return toast('已清空');
+    aiCfg().history = []; aiAttached = []; save(); render(); return toast('已清空');
+  }
+
+  if (act === 'openFood') {
+    S.ui = S.ui || {}; S.ui.openFood = b.dataset.id; save(); return render();
+  }
+  if (act === 'closeFood') {
+    S.ui = S.ui || {}; S.ui.openFood = null; save(); return render();
+  }
+  if (act === 'openEx') {
+    S.ui = S.ui || {}; S.ui.openEx = b.dataset.id; save(); return render();
+  }
+  if (act === 'closeEx') {
+    S.ui = S.ui || {}; S.ui.openEx = null; save(); return render();
   }
 
   if (act === 'addFood') {
@@ -2188,6 +2703,7 @@ document.addEventListener('click', ev => {
     if (!confirm(msg)) return;
     S.foods = S.foods.filter(x => x.id !== id);
     for (const d of Object.keys(S.log)) if (S.log[d].foods) delete S.log[d].foods[id];
+    if (S.ui && S.ui.openFood === id) S.ui.openFood = null;
     save(); render();
     return toast(used ? `已删除，并清掉 ${used} 天记录` : '已删除');
   }
@@ -2207,6 +2723,7 @@ document.addEventListener('click', ev => {
     if (!confirm(msg)) return;
     S.exercises = S.exercises.filter(x => x.id !== id);
     for (const d of Object.keys(S.log)) if (S.log[d].exercises) delete S.log[d].exercises[id];
+    if (S.ui && S.ui.openEx === id) S.ui.openEx = null;
     save(); render();
     return toast(used ? `已删除，并清掉 ${used} 天记录` : '已删除');
   }
@@ -2215,8 +2732,30 @@ document.addEventListener('click', ev => {
     const txt = ($('#bulkFood') || {}).value || '';
     const list = parseBulk(txt);
     if (!list.length) return toast('没解析到内容，检查格式');
-    if (act === 'bulkImport') S.foods = list;
-    else S.foods = S.foods.concat(list);
+
+    if (act === 'bulkImport') {
+      // 「导入」是整体替换。旧的食物 id 在历史记录里会被悬空引用，count 一下有多少天受影响
+      let usedDays = 0;
+      const oldIds = new Set(S.foods.map(f => f.id));
+      for (const d of Object.keys(S.log)) {
+        const fs = S.log[d] && S.log[d].foods;
+        if (fs && Object.keys(fs).some(id => oldIds.has(id))) usedDays++;
+      }
+      const msg = usedDays
+        ? `导入会替换现有 ${S.foods.length} 项食物，并清掉历史记录里 ${usedDays} 天的食物引用（无法恢复）。确定？`
+        : `导入会替换现有 ${S.foods.length} 项食物。确定？`;
+      if (!confirm(msg)) return;
+      S.foods = list;
+      // 清掉历史记录里指向旧清单的引用
+      for (const d of Object.keys(S.log)) {
+        if (S.log[d] && S.log[d].foods) {
+          S.log[d].foods = {};
+        }
+      }
+      if (S.ui) S.ui.openFood = null;
+    } else {
+      S.foods = S.foods.concat(list);
+    }
     save(); render();
     return toast(`导入 ${list.length} 条`);
   }
@@ -2235,7 +2774,7 @@ document.addEventListener('click', ev => {
       a.download = name;
       document.body.appendChild(a); a.click(); document.body.removeChild(a);
       setTimeout(() => URL.revokeObjectURL(a.href), 2000);
-      toast('已导出本月 CSV');
+      toast('已导出 CSV');
     } catch (e) { toast('导出失败'); }
     return;
   }
@@ -2394,7 +2933,7 @@ function convLiveUpdate() {
   const r = calcKj(c.kj, c.base, c.weight, c.servings || 1);
   const host = document.querySelector('.conv-result');
   if (!host) return;
-  const has = num(c.kj) > 0 && num(c.weight) > 0;
+  const has = num(c.kj) > 0 && num(c.weight) > 0 && num(c.base) > 0;
   host.innerHTML = has ? convResultHTML(r) : '<div class="empty">填上面几个数就出结果</div>';
 }
 
@@ -2423,6 +2962,8 @@ function normalizeBackup(raw) {
   out.profile.target = numIn(p.target, 0, 3000, d.target);
   out.profile.weighTime = typeof p.weighTime === 'string' ? p.weighTime : d.weighTime;
   out.profile.proteinMode = ['cut', 'maintain', 'bulk'].includes(p.proteinMode) ? p.proteinMode : 'cut';
+  // 目标体重（0 表示未设置）
+  out.profile.goalWeight = numIn(p.goalWeight, 20, 400, 0);
 
   // foods：过滤非法项，重新分配缺失 id
   const seenFood = new Set();
@@ -2537,12 +3078,16 @@ document.addEventListener('change', ev => {
     if (!confirm(msg)) { input.value = ''; return; }
     // 备份只管记录数据；AI 配置、换算页输入、趋势范围保留当前的，别被清掉
     const keepAi = S.ai, keepConv = S.conv, keepRange = S.trendRange;
+    const keepConvHist = S.convHistory, keepUi = S.ui;
     S = data;
     if (keepAi) S.ai = keepAi;
     if (keepConv) S.conv = keepConv;
     if (keepRange) S.trendRange = keepRange;
+    if (Array.isArray(keepConvHist)) S.convHistory = keepConvHist;
+    if (keepUi) S.ui = keepUi;
     save();
     cur.date = todayStr();
+    calView = null;
     input.value = '';
     render();
     toast('导入成功');

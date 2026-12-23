@@ -5,10 +5,10 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta
       name="description"
-      content="热量 AI v1.9：新增千焦换算、目标体重预测、复制昨天记录与 CSV 导出，并强化备份和 AI 上下文可靠性。"
+      content="热量 AI v2.4：重构深色设计系统与五入口导航，新增“今天”总览主页、独立 CSV 页面，并修复 AI 与设置细节。"
     />
     <meta name="theme-color" content="#0d1210" />
-    <title>热量 AI v1.9 · Calorie AI</title>
+    <title>热量 AI v2.4 · Calorie AI</title>
     <link rel="icon" href="assets/icon.png" />
     <link rel="stylesheet" href="style.css" />
   </head>
@@ -23,7 +23,7 @@
       </a>
       <nav>
         <a href="#download">下载</a>
-        <a href="#release">v1.9</a>
+        <a href="#release">v2.4</a>
         <a href="#features">功能</a>
         <a href="#assistant">AI 助手</a>
         <a href="#build">构建</a>
@@ -41,7 +41,7 @@
     <main id="top">
       <section class="hero">
         <div class="hero-copy">
-          <div class="eyebrow"><span></span> V1.9 · LOCAL-FIRST · AI OPTIONAL</div>
+          <div class="eyebrow"><span></span> V2.4 · LOCAL-FIRST · AI OPTIONAL</div>
           <h1>记录交给本地，<br /><span>分析交给 AI。</span></h1>
           <p>
             一个以真实记录为主体的 Android 热量管理工具。饮食、运动、趋势、
@@ -88,7 +88,7 @@
 
       <section class="download-panel" id="download">
         <div class="download-copy">
-          <div class="download-kicker"><span></span> V1.9 · ANDROID 7.0+</div>
+          <div class="download-kicker"><span></span> V2.4 · ANDROID 7.0+</div>
           <h2>下载安装，<br /><em>记录与 AI 都在一个 App 里。</em></h2>
           <p>
             安装包由 GitHub Actions 自动构建。记录功能无需账号、无需联网；
@@ -112,7 +112,7 @@
             </a>
           </div>
           <div class="download-meta">
-            <span>v1.9</span><span>自动构建</span><span>离线记录</span><span>AI 可选</span>
+            <span>v2.4</span><span>自动构建</span><span>离线记录</span><span>AI 可选</span>
           </div>
         </div>
         <ol class="install-guide">
@@ -135,66 +135,66 @@
       </section>
 
       <section class="stats">
-        <article><strong>7</strong><span>核心页面</span></article>
+        <article><strong>5</strong><span>主导航入口</span></article>
         <article><strong>0</strong><span>记录功能账号</span></article>
-        <article><strong>1.9</strong><span>当前版本</span></article>
+        <article><strong>2.4</strong><span>当前版本</span></article>
         <article><strong>100%</strong><span>可选 AI 配置权</span></article>
       </section>
 
       <section class="release-section section" id="release">
         <div class="release-head">
           <div>
-            <span>WHAT'S NEW · 2026.12.22</span>
-            <h2>v1.9：<br /><em>把记录、换算和 AI 做扎实。</em></h2>
+            <span>WHAT'S NEW · 2026.12.23</span>
+            <h2>v2.4：<br /><em>整套界面重新设计。</em></h2>
           </div>
-          <div class="version-stamp">v1.9<small>VERSION CODE 10</small></div>
+          <div class="version-stamp">v2.4<small>VERSION CODE 15</small></div>
         </div>
         <div class="release-grid">
           <article class="release-main">
             <span>01</span>
-            <h3>千焦换算页面</h3>
+            <h3>“今天”总览主页</h3>
             <p>
-              按包装标签的基准克数换算整包与多包热量，支持实时计算、保存常用包装，
-              并可以直接把换算结果加入食物清单。
+              用圆形进度展示今天的热量缺口，同时汇总蛋白质进度、净摄入、总消耗、体重和最近 7 天打卡，
+              并提供饮食、运动、称重和 AI 的快速入口。
             </p>
             <div class="provider-list">
-              <b>kJ → kcal</b><b>每 100g</b><b>每份 30g</b><b>整包净含量</b><b>多包计算</b>
+              <b>圆形缺口环</b><b>蛋白质进度</b><b>7 天打卡</b><b>快速记录</b><b>今日明细</b>
             </div>
           </article>
           <article>
             <span>02</span>
-            <h3>目标体重预测</h3>
-            <p>根据最近实际体重变化速度估算还需多少天，并提示最近趋势是否正在走反方向。</p>
+            <h3>五入口信息架构</h3>
+            <p>导航精简为“今天 / 记录 / 趋势 / 助手 / 更多”，饮食运动、缺口体重和设置工具通过分段控件切换。</p>
           </article>
           <article>
             <span>03</span>
-            <h3>复制昨天记录</h3>
-            <p>饮食和运动都能一键复制昨天已经勾选的项目，减少重复记录。</p>
+            <h3>全新深色设计系统</h3>
+            <p>石墨黑与低饱和青瓷绿配色，更大的数字、卡片和输入控件，重点信息层级更清楚。</p>
           </article>
           <article class="release-wide">
             <span>04</span>
-            <h3>备份与 CSV 导出</h3>
+            <h3>设置与数据管理升级</h3>
             <p>
-              新增月度 CSV 导出并保存到 Android“下载”目录；JSON 备份改用原生文件选择桥接，
-              导出时自动移除 API Key，导入时保留当前 AI 和换算配置。
+              食物与运动清单改成“摘要行 + 点击展开”的折叠结构；批量覆盖导入前会提示受影响的历史天数并清理旧引用；
+              CSV 升级为独立页面，可直接预览当月记录。
             </p>
           </article>
           <article>
             <span>05</span>
-            <h3>AI 上下文修复</h3>
-            <p>真实数据同时写入用户消息，过滤无效历史、避免重复消息，并在思考参数不兼容时自动重试。</p>
+            <h3>AI 发送与历史修复</h3>
+            <p>防止重复发送；过滤后保证非 system 历史以 user 开头；切换官方/反代时清除旧模型；输出上限随思考强度调整。</p>
           </article>
           <article>
             <span>06</span>
-            <h3>存储与计算保护</h3>
-            <p>限制对话历史和图片持久化，避免本地存储被撑满；为年龄、身高、体重和活动系数增加安全范围。</p>
+            <h3>边界与校验补全</h3>
+            <p>目标体重必须是 20–400kg；换算基准必须大于 0；备份导入会校验目标体重；清空对话同时清理待发送图片。</p>
           </article>
           <article>
             <span>07</span>
-            <h3>界面与单位细节</h3>
+            <h3>日期与页面联动修复</h3>
             <p>
-              底部导航适配第 7 个页面；修复“100g/250ml”等量词在 AI 上下文中被连读成错误份数的问题，
-              并明确“缺口”指热量缺口而不是其他含义。
+              缺口趋势页隐藏无关日期导航，体重趋势仍保留日期选择；从趋势页选中日期时会正确跳到记录页；
+              AI 上下文按所选日期读取近 7 天趋势。
             </p>
           </article>
         </div>
@@ -235,7 +235,7 @@
         <div class="section-title">
           <span>02 / ASSISTANT</span>
           <h2>不是通用聊天，是带上下文的饮食助手。</h2>
-          <p>v1.9 继续支持常用服务商预设，并修复上下文注入、重复消息和思考参数兼容问题。</p>
+          <p>v2.4 修复重复发送、历史结构和模型残留，并让输出 token 上限随思考档位调整。</p>
         </div>
 
         <div class="phone-row">
@@ -385,7 +385,7 @@
     </main>
 
     <footer>
-      <span>热量 AI · Calorie AI · v1.9</span>
+      <span>热量 AI · Calorie AI · v2.4</span>
       <a href="https://xinglight7.github.io">返回 XingLight 个人主页 →</a>
     </footer>
   </body>
